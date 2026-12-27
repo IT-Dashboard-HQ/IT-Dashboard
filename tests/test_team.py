@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path, PureWindowsPath
 
-HIER = Path(__file__).resolve().parent.parent / "dashboard"
+HIER = Path(__file__).resolve().parent.parent / "it-dashboard"
 sys.path.insert(0, str(HIER))
 import team  # noqa: E402
 

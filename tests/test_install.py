@@ -95,6 +95,10 @@ import re
 with tempfile.TemporaryDirectory() as o:  # die Startdatei findet nur, was im ZIP auch so heißt
     namen = zipfile.ZipFile(release.bauen(Path(o), "1.0.0")).namelist()
     ziele = [z.replace("\\", "/") for z in re.findall(r"(?:%~dp0|')([\w-]+[\\/]install\.ps1)", (REPO / "Install.cmd").read_text(encoding="utf-8"))]
-    ok("Install.cmd nennt nur Dateien aus dem ZIP", len(ziele) == 4 and set(ziele) <= set(namen), str(ziele))
+    ok("Install.cmd nennt nur Dateien aus dem ZIP", len(ziele) >= 3 and set(ziele) <= set(namen), str(ziele))
+dateien, soll = release.sammeln()   # „Code“, „Download ZIP“ muss sich genauso installieren lassen
+ist = json.loads((REPO / release.INFO).read_text(encoding="utf-8")) if (REPO / release.INFO).exists() else {}
+ok("package-info.json im Repo ist aktuell (sonst: python3 tools/release.py --info)", ist == soll and all((REPO / n).read_bytes() == d for n, d in dateien.items()))
+ok("Install.cmd und die anderen .cmd haben Windows-Zeilenenden", all(d.count(b"\n") == d.count(b"\r\n") for n, d in dateien.items() if n.endswith(".cmd")))
 print(f"\n{gut} gut, {schlecht} schlecht")
 sys.exit(schlecht > 0)

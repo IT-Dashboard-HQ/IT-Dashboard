@@ -1,7 +1,7 @@
 """Neutrale Vorgaben, gleichzeitige Prüfung, „wartet“, Einstellungen des Telegram-Plugins. Aufruf: python -I tests/test_paket_a.py"""
 import importlib.util, json, re, shutil, sys, tempfile, time
 from pathlib import Path
-W = Path(__file__).resolve().parents[1]; T = Path(tempfile.mkdtemp()); shutil.copytree(W / "dashboard", T / "it-dashboard", ignore=shutil.ignore_patterns("node_modules", "__pycache__")); sys.path.insert(0, str(T / "it-dashboard"))
+W = Path(__file__).resolve().parents[1]; T = Path(tempfile.mkdtemp()); shutil.copytree(W / "it-dashboard", T / "it-dashboard", ignore=shutil.ignore_patterns("node_modules", "__pycache__")); sys.path.insert(0, str(T / "it-dashboard"))
 import dashboard as L
 n = [0, 0]
 def pr(was, gut, x=""): n[not gut] += 1; print("ok  " if gut else "FEHL", was, "" if gut else x)

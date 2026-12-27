@@ -2,7 +2,7 @@
 Aufruf: python -I tests/test_language.py (danach noch einmal mit „de“ als Argument, das macht der Test selbst)"""
 import ast, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
-W = Path(__file__).resolve().parents[1]; D = W / "dashboard"; sys.path.insert(0, str(D)); sys.dont_write_bytecode = True
+W = Path(__file__).resolve().parents[1]; D = W / "it-dashboard"; sys.path.insert(0, str(D)); sys.dont_write_bytecode = True
 import language as sprache
 if len(sys.argv) > 1:
     sprache.einschalten(sys.argv[1]); import dashboard as L

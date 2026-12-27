@@ -1,7 +1,7 @@
 """Prüft die gemeinsame Sperre für den Bot Chat (CHG-2027-033). Läuft ohne Hermes, nur in einem Temp-Ordner."""
 import json, os, subprocess, sys, tempfile, threading, time, types
 from pathlib import Path
-import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard"))
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "it-dashboard"))
 import language as sprache; sprache.einschalten("de")
 import dashboard as L
 T = Path(tempfile.mkdtemp()); L.HERMES = T; L.HIER = T; D = T / "state" / "botchat.lock"; S = L.BotchatSperre; ok = n = 0

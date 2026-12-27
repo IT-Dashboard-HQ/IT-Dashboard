@@ -1,0 +1,5 @@
+* -text
+# Nicht im „Download ZIP“: Website, Bilder und Film
+/docs export-ignore
+/marketplace export-ignore
+/.github export-ignore

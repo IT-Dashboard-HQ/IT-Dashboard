@@ -1,7 +1,7 @@
 """Prüft „Mitarbeiter umbenennen“. Aufruf: python -I probe_names.py [Ordner des Dashboards]. Arbeitet nur mit Testdaten."""
 import json, shutil, sys, tempfile, types
 from pathlib import Path
-Q = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "dashboard"); T = Path(tempfile.mkdtemp()) / "d"; T.mkdir(); shutil.copytree(Q, T, dirs_exist_ok=True, ignore=shutil.ignore_patterns("node_modules", "source")); sys.dont_write_bytecode = True; sys.path.insert(0, str(T))
+Q = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "it-dashboard"); T = Path(tempfile.mkdtemp()) / "d"; T.mkdir(); shutil.copytree(Q, T, dirs_exist_ok=True, ignore=shutil.ignore_patterns("node_modules", "source")); sys.dont_write_bytecode = True; sys.path.insert(0, str(T))
 import language as sprache; sprache.einschalten("de")
 import report as bericht, achievements as erfolge, dashboard as L, names as N
 n = [0, 0]

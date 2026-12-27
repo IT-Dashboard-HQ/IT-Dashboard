@@ -1,5 +1,5 @@
 /* Zerlegt source/nachricht.js Nachrichten richtig? Aufruf: node test_nachricht.mjs */
-import { teile, WARNT } from "../dashboard/source/nachricht.js"; let gut = 0, s = 0; const p = (w, ok, x) => { ok ? gut++ : (s++, console.log("FEHL", w, JSON.stringify(x))); };
+import { teile, WARNT } from "../it-dashboard/source/nachricht.js"; let gut = 0, s = 0; const p = (w, ok, x) => { ok ? gut++ : (s++, console.log("FEHL", w, JSON.stringify(x))); };
 const f = t => teile(t), art = t => f(t).map(b => b.art).join();
 let b = f("Good — the computer is the device we look after. More can be added later.\n\nThird question: What annoys you most right now? That becomes our first job suggestion.\n\na) it's slow or sluggish\nb) something keeps showing errors or popping up\nc) storage is getting full\nd) nothing specific right now\n\nSay it in your own words if it's something else."); p("Frage 3 ohne Warnung", art === 0 || b.map(x => x.art).join() === "text,frage,text" && b[1].wahl.length === 4, b);
 b = f("Fifth question: How much do you want to decide yourself?\n\na) everything — every change comes to you\n\nb) only what matters (recommended)\n\nc) …\n\nOne thing that can't be switched off."); p("leere Antwort fällt weg", b[0].wahl.length === 2, b);

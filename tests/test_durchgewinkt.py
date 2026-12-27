@@ -3,7 +3,7 @@ import glob, hashlib, http.client, io, json, os, sqlite3, sys, tempfile, threadi
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard")); sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "it-dashboard")); sys.dont_write_bytecode = True
 H = Path(tempfile.mkdtemp()); os.environ["DASHBOARD_HERMES"] = str(H)
 import auto_approved as D, dashboard as L
 L.HERMES = H; n = [0, 0]

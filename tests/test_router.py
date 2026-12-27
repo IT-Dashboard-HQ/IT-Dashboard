@@ -1,7 +1,7 @@
 """Der selbst gefundene Router darf erst Alarm auslösen, wenn er schon einmal geantwortet hat. Aufruf: python -I tests/test_router.py"""
 import sys, tempfile
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard")); sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "it-dashboard")); sys.dont_write_bytecode = True
 import dashboard as L
 L.HIER = Path(tempfile.mkdtemp()); n = [0, 0]; da = set(); echt = L.ping; pings = set(); L.ping = lambda a, frist=1.5: 2.0 if a in pings else None; L.socket.create_connection = lambda ziel, timeout=0: (_ for _ in ()).throw(ConnectionRefusedError() if ziel[0] == "192.0.2.77" else TimeoutError())
 def p(was, gut): n[not gut] += 1; print("ok  " if gut else "FEHL", was)

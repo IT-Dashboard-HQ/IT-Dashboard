@@ -5,7 +5,7 @@ Alle Geheimnisse darin sind frisch erfunden. Dauert rund 10 Sekunden. Aufruf: py
 """
 import contextlib, http.client, io, json, os, re, sys, tempfile, threading, time
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard")); sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "it-dashboard")); sys.dont_write_bytecode = True
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
 import language as sprache; sprache.einschalten("de")  # geprüft wird die deutsche Fassung
 import login as zugang, remote_approval as F, dashboard as L

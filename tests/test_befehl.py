@@ -1,7 +1,7 @@
 """Prüft die Einstufung von Befehlen. Wichtig ist vor allem: Nichts Änderndes darf als „liest“ durchgehen. Aufruf: python -I tests/test_command_check.py [de]"""
 import sys, tempfile
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard")); sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "it-dashboard")); sys.dont_write_bytecode = True
 DE = sys.argv[1:] == ["de"]
 if DE: import language as sprache; sprache.einschalten("de")
 import command_check as B

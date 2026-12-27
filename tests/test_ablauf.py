@@ -1,7 +1,7 @@
 """Prüft: Ergebnisse, die Hermes nicht zustellt, werden nachgereicht. Freigaben ohne neue Frage gelten nur für Lesebefehle. Aufruf: python -I tests/test_ablauf.py"""
 import json, sys, tempfile, time
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard")); sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "it-dashboard")); sys.dont_write_bytecode = True
 import dashboard as L
 L.HIER = Path(tempfile.mkdtemp()); L.HERMES = Path(tempfile.mkdtemp()); n = [0, 0]; J = time.time()
 def p(was, gut, x=""): n[not gut] += 1; print("ok  " if gut else "FEHL", was, "" if gut else x)

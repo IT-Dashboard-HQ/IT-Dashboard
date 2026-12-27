@@ -24,7 +24,7 @@ IT-Dashboard runs on your own computer and builds on [Hermes Agent](https://gith
 
 ## Get started in three steps
 
-1. **Install:** Download `it-dashboard-….zip` from **[Releases](https://github.com/IT-Dashboard-HQ/IT-Dashboard/releases/latest)**, open it and double-click `Install.cmd`. It sets everything up and asks only what you have to decide. Please don't use the green "Code" button, that is the source code for developers.
+1. **Install:** Download `it-dashboard-….zip` from **[Releases](https://github.com/IT-Dashboard-HQ/IT-Dashboard/releases/latest)**, open it and double-click `Install.cmd`. It sets everything up and asks only what you have to decide. **Code → Download ZIP** works too.
 2. **Create your login:** Choose a password, then connect a second factor or skip it.
 3. **Get to know the team:** The head of IT asks what the team should look after and helps you add your devices.
 
