@@ -42,11 +42,11 @@ Im Zweifel gilt die höhere Klasse. Bei einem Nein der Prüfer wird nichts umges
 
 | Farbe | Bedeutung |
 |---|---|
-| Grün | Liest nur. Du kannst es eine Stunde lang erlauben oder genau diesen Befehl immer |
+| Grün | Liest nur. Du kannst genau diesen Befehl immer erlauben, oder Nachsehen für eine Stunde, wenn du das eingeschaltet hast |
 | Gelb | Das Dashboard ist nicht sicher. **Im Zweifel ablehnen** |
 | Rot | Kann etwas ändern oder löschen. Kommt jedes Mal zu dir |
 
-Als Lesen zählt das Dashboard nur Befehle, die es ausdrücklich kennt. Unbekanntes und alles, was nach Zugangsdaten aussieht, ist gelb. Die Stunde gilt für einen Mitarbeiter und nur für Befehle, die nichts ändern und keine Dateien anlegen.
+Als Lesen zählt das Dashboard nur Befehle, die es ausdrücklich kennt. Unbekanntes und alles, was nach Zugangsdaten aussieht, ist gelb. Bei PowerShell-Befehlen muss auch die PowerShell auf deinem Computer zustimmen. Irren kann sich so eine Prüfung trotzdem, sieh dir den Befehl also auch selbst an. Die Stunde gilt für einen Mitarbeiter und nur für Befehle, die nichts ändern und keine Dateien anlegen.
 
 ## Was die Rechte wirklich sperren
 

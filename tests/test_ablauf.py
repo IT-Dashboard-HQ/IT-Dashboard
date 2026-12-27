@@ -27,6 +27,7 @@ G._helfer = helfer; O = L.HERMES / "profiles/pc/cache/scratch"; O.mkdir(parents=
 frage("1", C); e = G.lesen({"id": "1"}); p("Prüfung liegt bei", e["pruefung"]["stufe"] == "liest" and e["pruefung"]["skripte"][0]["text"] == "Get-Process")
 S.write_text("Remove-Item x", encoding="utf-8"); r = G.antworten({"id": "1", "wahl": "once", "abdruck": e["pruefung"]["abdruck"]}, "t"); p("Skript inzwischen geändert: läuft nicht", r["fehler"] and r.get("neu") and not geantwortet)
 S.write_text("Get-Process", encoding="utf-8"); p("ohne Abdruck kein Ja", G.antworten({"id": "1", "wahl": "once"}, "t")["fehler"] and not geantwortet)
+G.stunde_an, G._parser = lambda: True, lambda t: "OK"  # beides prüft test_parser.py
 G.einmal(); p("ohne Erlaubnis antwortet nichts von selbst", not geantwortet)
 p("dein Ja geht durch", not G.antworten({"id": "1", "wahl": "once", "abdruck": e["pruefung"]["abdruck"]}, "t")["fehler"] and geantwortet == [("1", "once")])
 frage("2", f'echo x; powershell -File "{S.as_posix()}"'); G.einmal(); p("„Nur dieses Mal“ erlaubt nichts Weiteres, auch nicht dasselbe Skript", geantwortet[-1] == ("1", "once"))

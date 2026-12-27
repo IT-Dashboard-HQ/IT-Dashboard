@@ -12,6 +12,7 @@ Only the latest version is supported.
 - **In your own network** only encrypted, with its own certificate.
 - **From the internet** not at all. Please do not set up port forwarding for it.
 - After five wrong attempts a device is locked, first for five minutes, then longer each time.
+- The dashboard answers questions by itself only if you allowed it. Then two independent checks have to agree that a command only reads.
 - Password and recovery codes are stored only as hashes.
 
 ## What is not protected
@@ -19,6 +20,7 @@ Only the latest version is supported.
 - Malware on your computer or phone
 - Someone in your network who knows your password, if you switched off the second factor
 - Mistakes made by the AI. Read requests before you approve them
+- The color of a risky command is a careful estimate, not a guarantee
 
 ## Never share these files
 

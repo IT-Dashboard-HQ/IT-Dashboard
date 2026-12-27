@@ -342,8 +342,24 @@ def entzitiert(text):
 WORT = re.compile(r"""(?:[^\s"']+|"(?:\\.|[^"\\])*"|'[^']*')+""")
 
 
-def pruefen(befehl, ablage=None):
-    """Alles, was das Freigabefenster braucht. ablage: Arbeitsordner des Agenten (…/cache), nur dort gilt Schreiben als harmlos."""
+def schlicht(befehl):
+    """Ist die Shell-Zeile so einfach geschrieben, dass die Shell nichts daran ändert? Nur dann darf eine Antwort ohne den Nutzer kommen.
+    Texte in Anführungszeichen stehen für sich, sonst gibt es nur Buchstaben, Ziffern und wenige Zeichen ohne eigene Bedeutung."""
+    t = re.sub(r"(?<=\s)(?:2>&1|2>\s?/dev/null)(?=\s|[;|]|$)", "", befehl.strip())
+    t = re.sub(r"""(?:(?<=\s)|^)(?:'[^']*'|"(?:[^"\\$`!]|\\[\\"$])*")(?=\s|[;|]|$)""", "x", t)
+    return bool(re.fullmatch(r"[\w\s./:=,;|%+@-]*(?:&&[\w\s./:=,;|%+@-]*)*", t))
+
+
+def fuer_den_parser(texte):
+    """Was parser_check.ps1 wissen muss: die Texte und was als Lesen gilt. Dieselben Listen wie hier, damit es nur eine Wahrheit gibt."""
+    programme = "wmic powercfg robocopy reg sc.exe netsh net schtasks ipconfig route winget docker systemctl fsutil wevtutil".split()
+    return {"texte": texte, "befehle": sorted(CMDLETS - {"tee-object"} | ALIASSE | LESEN | {"%", "?", "foreach-object"} | set(programme) - {"sc.exe"} | {"sc"}), "methoden": sorted(METHODEN | {"foreach"}),
+            "typen": sorted(TYPEN | set("object hashtable array switch void byte int64 uint64 int32 uint32 single float environment system.environment psobject".split()))}
+
+
+def pruefen(befehl, ablage=None, sammeln=None):
+    """Alles, was das Freigabefenster braucht. ablage: Arbeitsordner des Agenten (…/cache), nur dort gilt Schreiben als harmlos.
+    sammeln: Liste, in die jeder geprüfte PowerShell-Text kommt, für die zweite Prüfung mit dem echten Parser."""
     befehl = str(befehl or "")
     stufen, funde, skripte, werte, eigene, ort = [], [], [], {}, {}, [""]
     teile = zerlegen(befehl)
@@ -390,6 +406,8 @@ def pruefen(befehl, ablage=None):
         if not sicher:
             melden("unklar", f"It is not certain which {kurz} is run.")
         if kurz.lower().endswith((".ps1", ".psm1")):
+            if sammeln is not None:
+                sammeln.extend((text, *texte))
             s, f = max([powershell(x) for x in (text, *texte)], key=lambda e: RANG.index(e[0]))
             if s == "ablage" and not in_ablage(text):
                 s, f = "aendert", [f"writes files: {', '.join(f)}"]
@@ -465,7 +483,10 @@ def pruefen(befehl, ablage=None):
                 # Dasselbe gilt für * ? [ { ohne Anführungszeichen: Dort setzt die Shell Dateinamen ein, und ein Name wie „;Remove-Item x;“ wird zum Befehl
                 if any(re.search(r"(?<!\\)(?:\\\\)*\$", re.sub(r"'[^']*'", "", w) if not w.startswith('"') else w) for w in W[k + 1:]) or re.search(r"[*?\[{]", re.sub(r"\\.|\"(?:\\.|[^\"\\])*\"|'[^']*'", "", t[O[k + 1].start():])):
                     melden("unklar", "The shell inserts something into the command.")
-                s, f = powershell(entzitiert(t[O[k + 1].start():]))  # genau der Text, der bei PowerShell ankommt
+                an_ps = entzitiert(t[O[k + 1].start():])  # genau der Text, der bei PowerShell ankommt
+                if sammeln is not None:
+                    sammeln.append(an_ps)
+                s, f = powershell(an_ps)
                 melden("aendert" if s == "ablage" else s, *(["writes files"] if s == "ablage" else f))
             elif art == "?" and w.startswith("-e"):
                 melden("unklar", "The command is encoded.")

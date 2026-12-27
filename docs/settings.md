@@ -22,7 +22,7 @@ Applies to the browser you are using.
 | Windows notification | Also when the window is hidden |
 | Cinema mode | Only the office, leave with `Esc` |
 | Reset camera | Back to the starting view |
-| Allowed without asking | Shows what may run without a question, and lets you withdraw it |
+| Allowed without asking | Shows what may run without a question, and lets you withdraw it. Here you can also switch on "For one hour, don't ask again", which is off at first |
 
 ## Program (only on this computer)
 

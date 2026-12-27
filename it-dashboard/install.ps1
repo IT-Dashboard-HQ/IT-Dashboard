@@ -22,7 +22,7 @@ if (-not (HasHermes)) {
     if ($german) { Write-Host 'Jetzt vom Hersteller installieren? Das dauert etwa zehn Minuten [J/n]' -ForegroundColor DarkGray }
     $answer = Read-Host 'Install it from the maker now? It takes about ten minutes [Y/n]'
     if ($answer -match '^(n|no|nein)$') { Say 'Nothing was changed.' 'Es wurde nichts geändert.'; exit 1 }
-    & powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; iex (irm 'https://hermesagent.com/install.ps1')"
+    & powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; iex (irm 'https://hermes-agent.nousresearch.com/install.ps1')"
     $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
     if (-not (HasHermes)) { Say 'Hermes was not installed. Please try again.' 'Hermes wurde nicht installiert. Bitte versuch es noch einmal.'; exit 1 }
     Write-Host ''

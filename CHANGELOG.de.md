@@ -4,10 +4,19 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 
 ## [Unveröffentlicht]
 
+_Noch nichts._
+
+## [1.1.1] - 2026-12-27
+
+Bitte bald aktualisieren. Danke an @W4-NERF, der die Lücken gefunden und geschlossen hat.
+
 ### Sicherheit
 - Die Prüfung, ob ein riskanter Befehl nur liest, ist strenger. Mehrere Schreibweisen, mit denen ein ändernder Befehl als Nachsehen durchging, gelten nicht mehr als harmlos. Das zählt, wenn du reines Nachsehen für eine Stunde erlaubst: Solche Befehle kommen jetzt wieder zu dir
 - Ein Befehl für PowerShell wird jetzt genau so gelesen, wie ihn die Shell weitergibt, auch wenn Anführungszeichen mitten im Wort stehen
 - Unter Linux und macOS kann nur noch dein eigenes Konto die Datei mit deinen Anmeldedaten lesen
+- Zweite Prüfung: Hält das Dashboard einen PowerShell-Befehl für reines Nachsehen, muss jetzt auch die PowerShell auf deinem Computer zustimmen. Sie zerlegt den Befehl nur und führt nichts aus. Sind sich beide nicht einig oder antwortet PowerShell nicht, kommt die Frage zu dir
+- „Eine Stunde lang nicht mehr fragen“ ist aus, bis du es einschaltest, unter „Ansicht“, „Ohne Rückfrage erlaubt“
+- Fehlt Hermes, holt es der Installer von der Adresse, die Nous Research in seiner Anleitung nennt
 
 ## [1.1.0] - 2026-12-27
 
@@ -50,6 +59,7 @@ Erste öffentliche Version.
 - Das Team hat genau acht feste Rollen
 - Höchstens 200 Geräte mit je einem geprüften Dienst
 
-[Unveröffentlicht]: ../../compare/v1.1.0...HEAD
+[Unveröffentlicht]: ../../compare/v1.1.1...HEAD
+[1.1.1]: ../../releases/tag/v1.1.1
 [1.1.0]: ../../releases/tag/v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0

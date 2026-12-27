@@ -46,7 +46,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 HERMES = Path(os.environ.get("DASHBOARD_HERMES", HIER.parent))
 WINDOWS = os.name == "nt"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 UNSICHTBAR = 0x08000000 if WINDOWS else 0  # kein Konsolenfenster
 sys.path.insert(0, str(HIER))  # Start mit -I nimmt den eigenen Ordner nicht in den Suchpfad auf
 import login as zugang  # noqa: E402
@@ -107,6 +107,7 @@ STANDARD = {
     "entfernt": [],         # vom Nutzer entfernte feste Geräte
     "systeme": None,      # None: standardgeraete(), beim Start ermittelt
     "sicherung": "",      # Ordner mit Sicherungen, je Sicherung ein Unterordner JJJJ-MM-TT. Leer: wird nicht angezeigt
+    "stunde_erlauben": False,  # darf man „eine Stunde lang nicht mehr fragen“ ankreuzen?
     "update_suche": True,  # einmal am Tag bei GitHub nach einer neuen Version sehen
     "telegram_thema": 0,  # Nummer des Telegram-Themas für Entscheidungen. 0: der Hauptchat mit dem Bot
 }
@@ -2398,6 +2399,10 @@ class Entscheidungen:
         return 200, {"ok": True, "zeit": round(time.time())}
 
 
+# Die PowerShell, mit der auch die Agenten ihre Befehle starten. Fester Pfad, damit kein anderes Programm gleichen Namens antwortet
+PARSER = str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32/WindowsPowerShell/v1.0/powershell.exe") if WINDOWS else "pwsh"
+
+
 class Genehmigungen:
     """Rückfragen von Hermes mitten in der Arbeit: lesen und beantworten.
 
@@ -2410,13 +2415,28 @@ class Genehmigungen:
         self.dashboard = dashboard
         self.bereit = None  # None: noch nicht geprüft
         self.schloss = threading.Lock()
-        self.gelesen, self.gesehen, self.stunde = {}, set(), {}
+        self.gelesen, self.gesehen, self.stunde, self.zerlegt = {}, set(), {}, {}
         self.zuerst, self.selbst_ja = {}, set()
         self.datei = HIER / "allowed.json"
 
     # Was ohne neue Frage laufen darf. Gilt immer nur für Befehle, die nach eigener Prüfung nur lesen (command_check.py).
     # Auch ein gefälschter Eintrag in der Datei erlaubt deshalb nichts, was etwas ändert.
     HARMLOS = ("liest", "ablage")
+
+    @staticmethod
+    def stunde_an():
+        return einstellung("stunde_erlauben") is True
+
+    def stunde_setzen(self, d):
+        if not isinstance(d.get("an"), bool):
+            return {"fehler": "Request not understood"}
+        try:
+            einstellung_setzen("stunde_erlauben", d["an"])
+        except (OSError, ValueError, TypeError) as fehler:
+            return {"fehler": f"settings.json could not be changed: {fehler}"}
+        if not d["an"]:
+            self.stunde.clear()
+        return {"fehler": None}
 
     def immer(self):
         try:
@@ -2426,7 +2446,34 @@ class Genehmigungen:
             return []
 
     def _einschaetzen(self, agent, e):
-        return befehl.pruefen(e.get("befehl"), (HERMES if agent == "default" else HERMES / "profiles" / agent) / "cache")
+        """Erst die eigene Prüfung. Sagt sie „liest“, muss auch der PowerShell-Parser dieses Computers zustimmen, sonst gilt der Befehl als unklar.
+        „sicher“ heißt: beide sind sich einig und die Shell-Zeile ist einfach geschrieben. Nur dann darf das Dashboard selbst antworten."""
+        texte = []
+        p = befehl.pruefen(e.get("befehl"), (HERMES if agent == "default" else HERMES / "profiles" / agent) / "cache", texte)
+        p["sicher"] = p["stufe"] == "liest" and befehl.schlicht(str(e.get("befehl") or ""))
+        if p["stufe"] == "liest" and texte:
+            urteil = self._parser(texte)
+            if urteil.startswith("NEIN"):
+                p.update(stufe="unklar", sicher=False, funde=[f"PowerShell itself reads it differently: {urteil[5:65]}"])
+            elif urteil != "OK":
+                p["sicher"] = False
+        return p
+
+    def _parser(self, texte):
+        """OK, NEIN … oder FEHLER …. Der Parser zerlegt nur, ausgeführt wird nichts. Dasselbe wird nicht zweimal gefragt."""
+        frage = json.dumps(befehl.fuer_den_parser(texte)).encode("ascii")
+        k = hashlib.sha256(frage).hexdigest()
+        if k not in self.zerlegt:
+            try:
+                aus = subprocess.run([PARSER, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(HIER / "parser_check.ps1")], input=frage, capture_output=True, timeout=25,
+                                     creationflags=UNSICHTBAR, cwd=str(HIER)).stdout.decode("utf-8", "replace").strip().lstrip("\ufeff").strip()
+            except (OSError, subprocess.SubprocessError) as fehler:
+                aus = f"FEHLER {type(fehler).__name__}"
+            if aus != "OK" and not aus.startswith("NEIN "):
+                print("Parser check:", aus[:200])
+                return aus if aus.startswith("FEHLER") else "FEHLER"
+            self.zerlegt = {**dict(list(self.zerlegt.items())[-49:]), k: aus}
+        return self.zerlegt[k]
 
     @staticmethod
     def _merkzeile(text, p):
@@ -2441,7 +2488,7 @@ class Genehmigungen:
         if p["stufe"] not in self.HARMLOS:
             return None
         jetzt = time.time()
-        if p["stufe"] == "liest" and self.stunde.get(agent, 0) > jetzt:  # „ablage“ legt Dateien an, das deckt die Stunde nicht
+        if p["stufe"] == "liest" and p.get("sicher") and self.stunde_an() and self.stunde.get(agent, 0) > jetzt:  # „ablage“ legt Dateien an, das deckt die Stunde nicht
             return "you allowed read-only checks for an hour"
         if any(e["abdruck"] == p["abdruck"] and e.get("agent") == agent for e in self.immer()):
             return "you always allow exactly this command"
@@ -2459,7 +2506,7 @@ class Genehmigungen:
     def vorab(self, agent=None):
         """Gibt es gerade eine Erlaubnis, die eine Frage erübrigen könnte? Für einen Agenten oder überhaupt."""
         jetzt = time.time()
-        return bool(self.bereit) and (any(b > jetzt and agent in (None, a) for a, b in self.stunde.items()) or any(agent in (None, e.get("agent")) for e in self.immer()))
+        return bool(self.bereit) and (self.stunde_an() and any(b > jetzt and agent in (None, a) for a, b in self.stunde.items()) or any(agent in (None, e.get("agent")) for e in self.immer()))
 
     def verbergen(self, agenten):
         """Was du schon erlaubt hast, meldet sich nicht noch einmal. Eine neue Frage erscheint erst, wenn feststeht, dass du gebraucht wirst,
@@ -2494,7 +2541,7 @@ class Genehmigungen:
 
     def erlaubnisse(self, _=None):
         jetzt = time.time()
-        return {"immer": self.immer(), "stunde": {a: b for a, b in self.stunde.items() if b > jetzt}}
+        return {"immer": self.immer(), "stunde_an": self.stunde_an(), "stunde": {a: b for a, b in self.stunde.items() if b > jetzt}}
 
     def erlaubnis_weg(self, d):
         with self.schloss:
@@ -2554,7 +2601,7 @@ class Genehmigungen:
                     return {"fehler": "Hermes did not hand over the question. Answer in the Hermes chat."}
                 self.gelesen = {**dict(list(self.gelesen.items())[-19:]), a["prompt_id"]: e}
             e = self.gelesen[a["prompt_id"]]
-            return {"fehler": None, "agent": agent, **e, "pruefung": self._einschaetzen(agent, e)}
+            return {"fehler": None, "agent": agent, **e, "pruefung": self._einschaetzen(agent, e), "stunde_an": self.stunde_an()}
 
     def antworten(self, d, wer):
         gefunden = self._finden(d.get("id"))
@@ -2570,7 +2617,7 @@ class Genehmigungen:
             p = self._einschaetzen(agent, self.gelesen[a["prompt_id"]])
             if d["wahl"] == "once" and p["abdruck"] != d.get("abdruck"):  # zwischen Ansehen und Ja hat jemand das Skript geändert
                 return {"fehler": "The script has changed since you looked at it. Nothing has run. Please look again.", "neu": True}
-            if dazu and p["stufe"] not in self.HARMLOS or dazu == "stunde" and p["stufe"] != "liest":
+            if dazu and p["stufe"] not in self.HARMLOS or dazu == "stunde" and not (p["stufe"] == "liest" and p["sicher"] and self.stunde_an()):
                 return {"fehler": "That is only possible for commands that change nothing."}
             e = self._helfer(heim, tun="antworten", sitzung=a["session_id"], frage=a["prompt_id"], wahl=d["wahl"])
         zugang.notieren(wer, f"Question from {agent}: {'allowed' if d['wahl'] == 'once' else 'rejected'}"
@@ -3750,7 +3797,7 @@ def handler(dashboard, port):
                 "/api/chat": dashboard.gespraech.neu, "/api/chat-zurueck": dashboard.gespraech.zurueck, "/api/entscheiden": dashboard.entscheidungen.neu,
                 "/api/fernfreigabe": dashboard.fern_aus, "/api/firma-name": dashboard.firma_name, "/api/mitarbeiter-name": dashboard.mitarbeiter_name, "/api/erfolg": dashboard.erfolge.melden, "/api/foto": dashboard.foto, "/api/sender-neu": dashboard.sender_neu, "/api/sender-weg": dashboard.sender_weg,
                 "/api/smart-freigaben": smart_freigaben,
-                "/api/anfrage": dashboard.genehmigungen.lesen, "/api/genehmigen": lambda d: dashboard.genehmigungen.antworten(d, self.client_address[0]), "/api/erlaubnis-weg": dashboard.genehmigungen.erlaubnis_weg,
+                "/api/anfrage": dashboard.genehmigungen.lesen, "/api/genehmigen": lambda d: dashboard.genehmigungen.antworten(d, self.client_address[0]), "/api/erlaubnis-weg": dashboard.genehmigungen.erlaubnis_weg, "/api/stunde": dashboard.genehmigungen.stunde_setzen,
                 "/api/autostart": dashboard.autostart_setzen, "/api/beenden": dashboard.beenden, "/api/sprache": dashboard.sprache,
                 "/api/update": lambda d: dashboard.aktualisierung.einspielen(d, dashboard.besetzt()), "/api/update-suchen": dashboard.aktualisierung.suchen, "/api/update-suche": dashboard.aktualisierung.setzen,
             }.get(self.path)

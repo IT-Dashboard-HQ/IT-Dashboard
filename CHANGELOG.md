@@ -7,10 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [1.1.1] - 2026-12-27
+
+Please update soon. Thanks to @W4-NERF for finding and closing the gaps.
+
 ### Security
 - The check that decides whether a risky command only reads is stricter. Several ways of writing a command that changes something no longer pass as read-only. This matters if you let the dashboard answer read-only checks for an hour: such commands now come to you again
 - A command for PowerShell is now read exactly the way the shell hands it over, also when quotation marks stand in the middle of a word
 - On Linux and macOS only your own account can read the file with your sign-in data
+- Second check: if the dashboard thinks a PowerShell command only reads, the PowerShell on your computer now has to agree. It only takes the command apart and runs nothing. If the two disagree, or PowerShell does not answer, the question comes to you
+- "For one hour, don't ask again" is off unless you switch it on, under "View", "Allowed without asking"
+- If Hermes is missing, the installer gets it from the address Nous Research names in its own guide
 
 ## [1.1.0] - 2026-12-27
 
@@ -67,6 +76,7 @@ Only if the user has to do something. In German: ### Vor dem Update
 ### Removed
 -->
 
-[Unreleased]: ../../compare/v1.1.0...HEAD
+[Unreleased]: ../../compare/v1.1.1...HEAD
+[1.1.1]: ../../releases/tag/v1.1.1
 [1.1.0]: ../../releases/tag/v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0

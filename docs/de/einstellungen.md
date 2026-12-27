@@ -20,7 +20,7 @@ Gilt für den Browser, in dem du gerade bist.
 | Windows-Hinweis dazu | Meldung, auch wenn das Fenster verdeckt ist |
 | Kinomodus | Nur das Büro, Ende mit `Esc` |
 | Kamera zurücksetzen | Zurück zur Ausgangsansicht |
-| Ohne Rückfrage erlaubt | Zeigt, was ohne Frage laufen darf, und nimmt es auf Wunsch zurück |
+| Ohne Rückfrage erlaubt | Zeigt, was ohne Frage laufen darf, und nimmt es auf Wunsch zurück. Hier schaltest du auch „Eine Stunde lang nicht mehr fragen“ ein, zu Beginn ist das aus |
 
 ## Programm (nur an diesem Computer)
 

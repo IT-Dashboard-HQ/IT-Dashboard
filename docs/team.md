@@ -44,11 +44,11 @@ If in doubt, the higher class applies. If a reviewer says no, nothing is carried
 
 | Color | Meaning |
 |---|---|
-| Green | Only reads. You can allow it for an hour, or always allow exactly this command |
+| Green | Only reads. You can always allow exactly this command, or allow reading for an hour if you switched that on |
 | Yellow | The dashboard cannot tell for sure. **If in doubt, reject it** |
 | Red | Can change or delete something. Comes to you every time |
 
-The dashboard counts only commands it explicitly knows as reading. Anything unfamiliar, and anything that looks like credentials, is yellow. The hour applies to one employee and only to commands that change nothing and create no files.
+The dashboard counts only commands it explicitly knows as reading. Anything unfamiliar, and anything that looks like credentials, is yellow. For PowerShell commands, the PowerShell on your computer has to agree. Such a check can still be wrong, so look at the command as well. The hour applies to one employee and only to commands that change nothing and create no files.
 
 ## What the permissions really block
 
