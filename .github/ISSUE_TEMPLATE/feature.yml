@@ -1,0 +1,11 @@
+name: Feature request
+description: An idea for something new
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes: { label: "What would you like to achieve?" }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: "What could it look like?" }

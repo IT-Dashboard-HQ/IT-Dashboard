@@ -1,0 +1,21 @@
+# Vorlage für den Pull Request an NousResearch/hermes-agent: plugin-catalog/telegram-decisions.yaml
+# COMMIT durch die 40 Stellen des veröffentlichten Commits ersetzen.
+name: telegram-decisions
+title: IT-Dashboard decisions
+repo: https://github.com/IT-Dashboard-HQ/it-dashboard
+sha: COMMIT
+subdir: marketplace/telegram-decisions
+version: "1.0.0"
+description: "Approve or reject requests of your IT-Dashboard in Telegram, always with a code from your authenticator app. Needs the free IT-Dashboard on the same computer. Disclosure: sends the text of open requests to your own Telegram bot, reads the dashboard's settings and access token, polls the dashboard on 127.0.0.1. Does not touch Hermes approvals. No telemetry."
+maintainer: IT-Dashboard-HQ
+tier: community
+category: tools
+docs_url: https://github.com/IT-Dashboard-HQ/it-dashboard
+requires_hermes: ">=1.1.1"
+image: https://raw.githubusercontent.com/IT-Dashboard-HQ/it-dashboard/COMMIT/docs/images/company.jpg
+readme: true
+capabilities:
+  provides_tools: []
+  provides_hooks: [pre_gateway_dispatch]
+  provides_middleware: []
+  requires_env: []

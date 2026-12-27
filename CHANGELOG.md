@@ -1,0 +1,57 @@
+# Changelog
+
+Deutsch: [CHANGELOG.de.md](CHANGELOG.de.md)
+
+All changes since the first public version, newest first.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Semantic Versioning](https://semver.org/). What the numbers mean for you: [Versions and updates](docs/versions.md).
+
+## [Unreleased]
+
+_Nothing yet._
+
+## [1.0.0] - 2026-12-27
+
+First public version.
+
+### Added
+- Team of eight agents with fixed duties and permissions
+- Decide on requests and risky commands, in the dashboard and in Telegram
+- Explains risky commands in plain language and checks itself whether they only read
+- Pages for devices, AI and costs, projects and timeline
+- Add, test, pause and remove your own devices, name and address are enough, router found automatically
+- Installer that sets up everything, from Hermes to the shortcut, and asks only what you have to decide. While it works you see the offices light up one by one
+- The team remembers: your decisions and a notebook per employee, checked before anyone asks you again
+- Login with password, optional second factor, recovery codes
+- Encrypted access from your phone in your own network
+- 3D company with grounds, IT department and your own office
+- List of the commands Hermes allowed by itself, with program and length, never with credentials
+- Requests that have been overtaken or are not finished say so and stop reminding you
+- Guide for Claude as an optional technical partner who prepares jobs in the inbox
+- Program that creates the team, with a preview and a way back
+- Update program with backup and a way back
+- Get-to-know talk with the head of IT during setup
+- Weekly report as PDF, 30 achievements in the observatory, radio
+- English and German, switchable at any time
+- Rename every employee
+- A garden that grows with finished projects and achievements
+
+### Known limits
+- Windows only
+- The team has exactly eight fixed roles
+- At most 200 devices, one checked service each
+
+<!-- Template for new versions. Leave out empty sections. Write every line so that a user understands it without background knowledge.
+
+## [1.1.0] - YYYY-MM-DD
+
+**Before you update:** only if the user has to do something.
+
+### Added
+### Changed
+### Fixed
+### Security
+### Removed
+-->
+
+[Unreleased]: ../../compare/v1.0.0...HEAD
+[1.0.0]: ../../releases/tag/v1.0.0

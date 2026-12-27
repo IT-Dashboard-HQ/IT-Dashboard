@@ -1,0 +1,9 @@
+name: telegram-decisions
+version: "1.0.0"
+description: "Approve or reject requests of your IT-Dashboard in Telegram, always with a code from your authenticator app. The dashboard checks the code. No model involved."
+requires_hermes: ">=1.1.1"
+optional_env:
+  - TELEGRAM_BOT_TOKEN
+  - TELEGRAM_ALLOWED_USERS
+provides_hooks:
+  - pre_gateway_dispatch

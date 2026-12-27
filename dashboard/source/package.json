@@ -1,0 +1,7 @@
+{
+  "name": "it-dashboard-ui",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node bauen.mjs" },
+  "devDependencies": { "acorn": "^8.14.0", "acorn-walk": "^8.3.4", "esbuild": "0.28.2", "three": "0.188.0" }
+}

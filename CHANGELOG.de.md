@@ -1,0 +1,41 @@
+# Was ist neu
+
+Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was die Zahlen für dich bedeuten: [Versionen und Updates](docs/de/versionen.md). English: [CHANGELOG.md](CHANGELOG.md).
+
+## [Unveröffentlicht]
+
+_Noch nichts._
+
+## [1.0.0] - 2026-12-27
+
+Erste öffentliche Version.
+
+### Neu
+- Team aus acht Agenten mit festen Aufgaben und Rechten
+- Über Anträge und riskante Befehle entscheiden, im Dashboard und in Telegram
+- Erklärt riskante Befehle in Klartext und prüft selbst, ob sie nur lesen
+- Seiten für Geräte, KI und Kosten, Vorhaben und Ablauf
+- Eigene Geräte eintragen, testen, pausieren und entfernen. Name und Adresse genügen, der Router wird von selbst gefunden
+- Installer, der alles einrichtet, von Hermes bis zur Verknüpfung, und nur fragt, was du entscheiden musst. Dabei siehst du, wie ein Büro nach dem anderen hell wird
+- Das Team merkt sich etwas: deine Entscheidungen und ein Notizbuch je Mitarbeiter, dort wird nachgesehen, bevor dich jemand noch einmal fragt
+- Anmeldung mit Passwort, freiwilligem zweitem Faktor und Wiederherstellungscodes
+- Verschlüsselter Zugriff vom Handy im eigenen Netz
+- 3D-Firma mit Gelände, IT-Abteilung und deinem eigenen Büro
+- Liste der Befehle, die Hermes von sich aus erlaubt hat, mit Programm und Länge, nie mit Zugangsdaten
+- Anträge, die überholt oder noch nicht fertig sind, sagen das und erinnern dich nicht mehr
+- Anleitung für Claude als freiwilligen technischen Partner, der Aufträge im Briefkasten vorbereitet
+- Programm, das das Team anlegt, mit Vorschau und Weg zurück
+- Update-Programm mit Sicherung und Weg zurück
+- Kennenlernen mit dem IT-Leiter bei der Einrichtung
+- Wochenbericht als PDF, 30 Erfolge in der Sternwarte, Radio
+- Englisch und Deutsch, jederzeit umschaltbar
+- Jeder Mitarbeiter lässt sich umbenennen
+- Ein Garten, der mit fertigen Vorhaben und Erfolgen wächst
+
+### Bekannte Grenzen
+- Nur Windows
+- Das Team hat genau acht feste Rollen
+- Höchstens 200 Geräte mit je einem geprüften Dienst
+
+[Unveröffentlicht]: ../../compare/v1.0.0...HEAD
+[1.0.0]: ../../releases/tag/v1.0.0

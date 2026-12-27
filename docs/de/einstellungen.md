@@ -1,0 +1,91 @@
+# Einstellungen
+
+Du musst für nichts davon eine Datei bearbeiten.
+
+## Ansicht (oben rechts)
+
+Gilt für den Browser, in dem du gerade bist.
+
+| Einstellung | Wirkung |
+|---|---|
+| Pixel | Wie grob das Bild gezeichnet wird. Gröber ist schneller. Beginnt sehr fein und wird auf langsamen Computern von selbst einmal gröber |
+| Felder | Größe der Textfelder |
+| Felder durchsichtig | Das Büro scheint durch |
+| Leuchten und Spiegelungen | Schöner, aber anstrengender. **Ruckelt es, zuerst das ausschalten** |
+| Bewegtes Büro | Ausgeschaltet steht das Bild fast still und braucht kaum Rechenleistung |
+| Pausenwitze | Erfundene Sprüche im Pausenraum |
+| Kater und Dekoration | Das Tier und der Schmuck |
+| Ton bei Rückfragen | Klingelt, wenn jemand dein OK braucht |
+| Bürogeräusche | Mit eigenem Regler, zu Beginn stumm |
+| Windows-Hinweis dazu | Meldung, auch wenn das Fenster verdeckt ist |
+| Kinomodus | Nur das Büro, Ende mit `Esc` |
+| Kamera zurücksetzen | Zurück zur Ausgangsansicht |
+| Ohne Rückfrage erlaubt | Zeigt, was ohne Frage laufen darf, und nimmt es auf Wunsch zurück |
+
+## Programm (nur an diesem Computer)
+
+| Einstellung | Wirkung |
+|---|---|
+| Mit Windows starten | Startet das Dashboard bei der Windows-Anmeldung |
+| English | Stellt die Sprache um. Das Dashboard startet neu, und du meldest dich wieder an. Nutzt du Freigaben in Telegram, starte auch Hermes neu |
+| Dashboard beenden | Schaltet es ganz aus |
+| Freigaben in Telegram stoppen | Not-Aus. Wieder einschalten geht nur am Computer |
+| Abmelden | Beendet die Sitzung in diesem Browser |
+
+## Passwort und Anmeldung
+
+| Einstellung | Wirkung |
+|---|---|
+| Passwort ändern | Meldet alle anderen Geräte ab |
+| Code bei der Anmeldung | Zweiten Faktor ein- oder ausschalten. Braucht Passwort und gültigen Code |
+| Neues Handy oder andere App | Neues Bild scannen. Die alte App gilt, bis die neue bestätigt ist |
+| Rettungscodes erneuern | Zehn neue, die alten gelten nicht mehr |
+| Freigaben in Telegram | Einrichten oder neuen Code erzeugen |
+| Riskante Befehle in Telegram | Zu Beginn aus |
+| Handy verbinden | Bild, Anleitung und Fingerabdruck |
+| Zertifikat neu erstellen | Etwa alle zwei Jahre oder wenn dein Computer eine neue Adresse hat |
+| Alle anderen Geräte abmelden | Sofort |
+
+## Weitere Stellen
+
+| Was | Wo |
+|---|---|
+| Geräte | Technik |
+| Name der Firma | Firma, „Firma umbenennen“ |
+| Namen der Mitarbeiter | IT-Abteilung, jemanden anklicken, „Umbenennen“. Leer heißt: wieder der ursprüngliche Name |
+| Radiosender | Mein Büro, Radio, „Sender hinzufügen“ |
+| Dein Aussehen | Mein Büro, Spiegel |
+| KI-Modell je Agent | in Hermes |
+
+## Für Fortgeschrittene
+
+In `settings.json` lassen sich diese Werte ändern. Danach das Dashboard neu starten, bei den Telegram-Werten auch Hermes.
+
+| Wert | Bedeutung | Standard |
+|---|---|---|
+| `port` | Port des Dashboards | 8790 |
+| `backup` | Ordner mit deinen Sicherungen, je Sicherung ein Unterordner `JJJJ-MM-TT`. Die Seite Technik zeigt dann die jüngste | leer |
+| `telegram_thema` | Nummer des Telegram-Themas für Entscheidungen. `0` heißt: im Hauptchat mit dem Bot | 0 |
+
+Alle anderen Werte schreibt das Dashboard selbst.
+
+## Was wird wie lange gespeichert?
+
+| Was | Dauer |
+|---|---|
+| Messwerte | 24 Stunden |
+| Erreichbarkeit der Geräte | 7 Tage |
+| Kosten | 90 Tage |
+| Fotos vom Büro für den Bericht | höchstens 60 |
+| Wochenberichte | 12 Monate |
+
+## Verbindungen nach außen
+
+| Ziel | Wann |
+|---|---|
+| Dein KI-Anbieter | über Hermes, wenn das Team arbeitet |
+| 1.1.1.1 | jede Minute, um zu prüfen, ob das Internet da ist |
+| laut.fm, YouTube | nur, wenn du das Radio startest |
+| Telegram | nur, wenn du es eingerichtet hast |
+
+Das Dashboard sendet keine Nutzungsdaten an die Entwickler.
