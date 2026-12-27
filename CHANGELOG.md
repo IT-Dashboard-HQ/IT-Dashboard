@@ -52,7 +52,7 @@ First public version.
 
 <!-- Template for new versions. Leave out empty sections. Write every line so that a user understands it without background knowledge.
 
-## [1.1.0] - YYYY-MM-DD
+## [X.Y.Z] - YYYY-MM-DD
 
 ### Before you update
 Only if the user has to do something. In German: ### Vor dem Update

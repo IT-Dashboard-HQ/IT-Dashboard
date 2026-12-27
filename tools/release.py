@@ -18,7 +18,7 @@ INFO = "it-dashboard/package-info.json"
 
 def hinweise(changelog):
     """Je Version der Abschnitt „Before you update“, falls es einen gibt."""
-    aus = {}
+    aus, changelog = {}, re.sub(r"<!--.*?-->", "", changelog, flags=re.S)  # ohne die Vorlage
     for m in re.finditer(r"^## \[(\d+\.\d+\.\d+)\][^\n]*\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S):
         if h := re.search(r"^### Before you update[^\n]*\n(.*?)(?=^### |\Z)", m.group(2), re.M | re.S):
             aus[m.group(1)] = h.group(1).strip()

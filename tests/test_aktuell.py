@@ -22,7 +22,7 @@ def paket(version, aendern=None):
 P = update.PROJEKT
 def github(version, daten, **mehr):
     a = {"name": f"it-dashboard-{version}.zip", "size": len(daten), "digest": "sha256:" + hashlib.sha256(daten).hexdigest(), "browser_download_url": f"https://github.com/{P}/releases/download/v{version}/it-dashboard-{version}.zip", **mehr.pop("datei", {})}
-    log = f"# x\n\n## [Unreleased]\n\n- geheim\n\n## [{version}] - 2027-01-02\n\n### Before you update\nNothing **special**\n\n### Added\n- `A` <img src=x onerror=alert(1)>\n- [B](https://x)\n\n## [{JETZT}] - 2026-12-27\n\n- alt\n\n<!-- ## [9.9.9] -->\n"
+    log = f"# x\n\n## [Unreleased]\n\n- geheim\n\n## [{version}] - 2027-01-02\n\n### Before you update\nNothing **special**\n\n### Added\n- `A` <img src=x onerror=alert(1)>\n- [B](https://x)\n\n## [{JETZT}] - 2026-12-27\n\n- alt\n\n<!-- Vorlage\n\n## [{version}] - YYYY-MM-DD\n\n### Removed\n- nichts\n-->\n"
     return {f"https://api.github.com/repos/{P}/releases/latest": json.dumps({"tag_name": "v" + version, "assets": [a], **mehr}).encode(), a["browser_download_url"]: daten,
             f"https://raw.githubusercontent.com/{P}/v{version}/CHANGELOG.md": log.encode(), f"https://raw.githubusercontent.com/{P}/v{version}/CHANGELOG.de.md": log.encode()}
 

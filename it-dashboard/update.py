@@ -125,6 +125,7 @@ def neueste():
 def neues(version, alt, sprache="en"):
     """Was seit der eigenen Version dazukam, aus dem Changelog dieser Version. Nur Text, die Seite zeigt ihn auch nur als Text."""
     text = hole(f"https://raw.githubusercontent.com/{PROJEKT}/v{version}/CHANGELOG{'.de' if sprache == 'de' else ''}.md", 2_000_000).decode("utf-8", "replace")
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)  # die Vorlage für neue Versionen
     glatt = lambda s: re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s).replace("**", "").replace("`", "").strip()  # noqa: E731
     aus = []
     for m in re.finditer(r"^## \[(\d+\.\d+\.\d+)\](?: - (\S+))?[^\n]*\n(.*?)(?=^## \[|^<!--|^\[[^\]]+\]:|\Z)", text, re.M | re.S):

@@ -1,8 +1,6 @@
 {
  "version": "1.1.0",
- "hinweise": {
-  "1.1.0": "Only if the user has to do something. In German: ### Vor dem Update"
- },
+ "hinweise": {},
  "dateien": {
   "Install.cmd": "75c41c7fd913aa39d53ab59de640b63552903e388fdbad8b8ebba476755eebfc",
   "it-dashboard/Create team.cmd": "93744e7e36d019ef552dca149ff986ecf0798a2314ed2967ec8cb8e00f23c792",
@@ -55,7 +53,7 @@
   "it-dashboard/templates/en/open-items.md": "ff21520f0076b354cfe8d8b3cec4397af9807103bef534415a5f372615384950",
   "it-dashboard/templates/en/projects.md": "ee850ef40d24869b880e321f1c4b1fc1459df75dccae09606a1931465d83ae9a",
   "it-dashboard/templates/en/roles.json": "285965c0bd360197ae52f848cc06f03ca4a5bd68073e515f68d592ca20e52908",
-  "it-dashboard/update.py": "008921b2067f8eb40050dd010c65f41dd4305c3564acf94bb85442e79d040a7d",
+  "it-dashboard/update.py": "710915e62443e4d0a0209161c81718ca2bd74f24e9abc717dbaf5a65e747a18b",
   "plugins/telegram-decisions/__init__.py": "ed01d7333d1d447b00728aeae60f8a6b86fdeb6725e83b7f87d080161873d725",
   "plugins/telegram-decisions/decisions.py": "09899cd8a1ac77d540ecc28271b5466d06b756cbcf9db46fea27cf740fe3c383",
   "plugins/telegram-decisions/plugin.yaml": "77879166f2896f6995cae215d634e454249888c650e17b2d2a3351cbd717d1a8"
