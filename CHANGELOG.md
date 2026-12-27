@@ -7,7 +7,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- "Better not approve yet" now shows the next steps in order. "Open the job" stands out, "Reject" and "Approve anyway" step back
+- A job can say that it comes after the approval: put `When: after the approval` on a line of its own. The request then shows the right order instead of a warning
+- "Allowed without asking" shows since when a command is allowed
+
+### Changed
+- "Stop approvals in Telegram" needs two clicks, so one wrong click no longer switches it off
+- Everything the dashboard writes to the Head of IT by itself now starts with "Not an approval, not a decision"
+- After the first start, only results that are finished from then on are passed on
 
 ## [1.1.1] - 2026-12-27
 

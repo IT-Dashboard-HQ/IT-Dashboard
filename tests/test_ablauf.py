@@ -7,7 +7,7 @@ L.HIER = Path(tempfile.mkdtemp()); L.HERMES = Path(tempfile.mkdtemp()); n = [0, 
 def p(was, gut, x=""): n[not gut] += 1; print("ok  " if gut else "FEHL", was, "" if gut else x)
 def lage(erhalten, chat): return {"default": (0, {"erhalten": erhalten, "chat": []}), "pc": (0, {"chat": chat, "erhalten": []})}
 class X: pass
-N = L.Nachreichen(X()); auf = ["1", J - 2400, "hermes", "", "Please run the check", "", "fest"]; ant = ["2", J - 300, "", "hermes", "Result: über 48 GB free.\nEdge uses the processor.", "", "fest"]
+N = L.Nachreichen(X()); N.ab = 0; auf = ["1", J - 2400, "hermes", "", "Please run the check", "", "fest"]; ant = ["2", J - 300, "", "hermes", "Result: über 48 GB free.\nEdge uses the processor.", "", "fest"]
 p("spätes Ergebnis wird erkannt", [x[:2] for x in N.offen(lage([], [auf, ant]), J)] == [("2", "pc")])
 p("als JSON zugestellt: nicht noch einmal", not N.offen(lage([(J - 295, "[SYSTEM] " + json.dumps({"reply": ant[4]}))], [auf, ant]), J))
 p("normal zugestellt: nicht noch einmal", not N.offen(lage([(J - 295, "Message from X (@pc): " + ant[4])], [auf, ant]), J))
@@ -70,4 +70,13 @@ time.sleep(1.1); (K / f"sent/{datetime.now():%Y-%m-%d %H%M%S} ab12 052 new packa
 time.sleep(1.1); antrag("restore", titel="Update 2"); p("neu vorgelegt: Hinweis ist weg", arten() == [], arten()); p("Telegram bietet nur reife Anträge an", not mit and len(E.fern_offen()["offen"]) == 1, mit)
 c = lies(); r = E.neu({"id": c["id"], "art": "ja", "stand": c["stand"]}); p("dann geht die Freigabe normal", not r["fehler"] and len(verschickt) == 1, r)
 E.liste.clear(); antrag("open"); c = lies(); r = E.neu({"id": c["id"], "art": "ja", "stand": c["stand"], "trotzdem": True}); p("ausdrücklich trotzdem freigeben geht", not r["fehler"] and len(verschickt) == 2, r)
+# Ein Auftrag, der erst nach der Freigabe dran ist
+E.liste.clear(); time.sleep(.01); antrag("restore the old files", titel="Update 3")
+for x in (K / "sent").glob("*.txt"): os.remove(x)
+D = K / "Test after 052.txt"
+for z in ("When: after the approval", "Wann: nach der Freigabe"): D.write_text(f"About 052.\n{z}\nPlease run the test.", encoding="utf-8"); c = lies(); p("Auftrag für danach: keine Warnung, aber sichtbar: " + z, c["vorbehalt"] == [] and [w["titel"] for w in c["danach"]] == ["Test after 052"], c)
+D.write_text("About 052. The words when after the approval are only in a sentence.", encoding="utf-8"); c = lies(); p("nur die eigene Zeile zählt", [g["art"] for g in c["vorbehalt"]] == ["brief"] and c["danach"] == [], c); os.remove(D)
+# Was das Dashboard selbst schreibt, ist gekennzeichnet
+p("Kennzeichnung", all(k.endswith("Not an approval, not a decision.]") and L.STAND_MARKE.match(k) for k in (L.STAND_KOPF, L.NACH_KOPF)) and not L.Briefkasten.FREIGABE.search(L.STAND_KOPF + L.NACH_KOPF))
+(L.HIER / "delivered.json").unlink(missing_ok=True); p("beim ersten Start wird nichts Altes nachgereicht", L.Nachreichen(X()).ab > J - 1)
 print(f"{n[0]} von {sum(n)} in Ordnung"); sys.exit(n[1] > 0)

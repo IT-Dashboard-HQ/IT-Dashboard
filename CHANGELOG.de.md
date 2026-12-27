@@ -4,7 +4,15 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 
 ## [Unveröffentlicht]
 
-_Noch nichts._
+### Neu
+- „Besser noch nicht freigeben“ zeigt jetzt die nächsten Schritte der Reihe nach. „Auftrag öffnen“ fällt auf, „Ablehnen“ und „Trotzdem freigeben“ treten zurück
+- Ein Auftrag kann sagen, dass er erst nach der Freigabe dran ist, mit einer eigenen Zeile `Wann: nach der Freigabe`. Der Antrag zeigt dann die richtige Reihenfolge statt einer Warnung
+- „Ohne Rückfrage erlaubt“ zeigt, seit wann ein Befehl erlaubt ist
+
+### Geändert
+- „Freigaben in Telegram stoppen“ braucht zwei Klicks, ein Fehlklick schaltet nichts mehr ab
+- Alles, was das Dashboard von selbst an den IT-Leiter schreibt, beginnt mit „Keine Freigabe, keine Entscheidung“
+- Nach dem ersten Start werden nur Ergebnisse nachgereicht, die ab dann fertig werden
 
 ## [1.1.1] - 2026-12-27
 

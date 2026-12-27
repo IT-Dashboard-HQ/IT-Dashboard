@@ -36,9 +36,11 @@ Sometimes a request is waiting for you while something newer is already on its w
 - you sent such a job and the team has not updated the request since
 - the way back is still open in the request
 
-You don't have to do anything. Close it, and it comes back by itself when it is ready. If you are sure, you can still choose **Approve anyway**.
+The window shows the next steps in order, for example: send the newer job first, then wait. The request comes back by itself when it is ready. If you are sure, you can still choose **Approve anyway**.
 
 The first two need the number in the file name or at the beginning of the text. The third works without an assistant.
+
+**If a job comes after the approval,** the assistant should say so on a line of its own: `When: after the approval`. The request then shows the order instead of the warning: decide first, then send the job.
 
 ## Good to know
 

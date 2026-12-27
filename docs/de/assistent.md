@@ -34,9 +34,11 @@ Manchmal wartet ein Antrag auf dich, während schon etwas Neueres unterwegs ist.
 - du so einen Auftrag geschickt hast und das Team den Antrag seither nicht aktualisiert hat
 - im Antrag der Weg zurück noch offen ist
 
-Du musst nichts tun. Schließ ihn, er meldet sich von selbst wieder, sobald er fertig ist. Bist du sicher, geht auch **Trotzdem freigeben**.
+Das Fenster zeigt die nächsten Schritte der Reihe nach, zum Beispiel: zuerst den neueren Auftrag abschicken, dann warten. Der Antrag meldet sich von selbst wieder, sobald er fertig ist. Bist du sicher, geht auch **Trotzdem freigeben**.
 
 Für die ersten zwei Fälle muss die Nummer im Dateinamen oder am Anfang des Textes stehen. Der dritte geht auch ohne Assistenten.
+
+**Kommt ein Auftrag erst nach der Freigabe,** soll der Assistent das in einer eigenen Zeile sagen: `Wann: nach der Freigabe`. Der Antrag zeigt dann die Reihenfolge statt der Warnung: erst entscheiden, dann den Auftrag abschicken.
 
 ## Gut zu wissen
 

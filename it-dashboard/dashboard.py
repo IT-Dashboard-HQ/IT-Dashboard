@@ -168,7 +168,9 @@ TAETIGKEIT = {
     "skill_view": "reading instructions",
     "process": "waiting for a program",
 }
-STAND_KOPF = "[Added by the dashboard, not written by the owner. Facts, never an approval.]"
+# Was das Dashboard selbst schreibt, sagt das in der ersten Zeile. Beide beginnen gleich, daran erkennen es STAND_MARKE und die Anweisungen
+STAND_KOPF = "[Added by the dashboard, not written by the owner. Not an approval, not a decision.]"
+NACH_KOPF = "[Added by the dashboard by itself, the owner had no part in it. Not an approval, not a decision.]"
 STAND_MARKE = re.compile(r"\n*\[(?:Added by the dashboard|Vom Dashboard ergänzt)[^\n]*\]")
 AUFTRAG_MARKE = re.compile(r"(?:(?:Dashboard|Dashboard)-Auftrag|Dashboard job) ([0-9a-f]{8})")  # ältere Aufträge tragen den alten Namen
 NACHRICHT_VON = re.compile(r"^Message from .*?\(@([\w-]+)\):\s*(.*)", re.S)
@@ -1929,9 +1931,9 @@ class Nachreichen(threading.Thread):
         super().__init__(daemon=True)
         self.dashboard, self.datei = dashboard, HIER / "delivered.json"
         try:
-            self.erledigt = list(json.loads(self.datei.read_text(encoding="utf-8")))[-300:]
+            self.erledigt, self.ab = list(json.loads(self.datei.read_text(encoding="utf-8")))[-300:], 0
         except (OSError, ValueError):
-            self.erledigt = []
+            self.erledigt, self.ab = [], time.time()  # beim allerersten Start zählt nur, was ab jetzt fertig wird
 
     @staticmethod
     def glatt(text):
@@ -1956,7 +1958,7 @@ class Nachreichen(threading.Thread):
                     frage = None if "[no reply needed]" in text.lower() else (zeit, text)
                 elif frage and not von and an in ("hermes", "default") and art != "zwischen":
                     probe = self.glatt(text)[:100]
-                    if self.WARTEN < jetzt - zeit < self.HOECHSTENS and nr not in self.erledigt and len(probe) > 3 and not any(z >= zeit - 5 and probe in x for z, x in erhalten):
+                    if zeit >= self.ab and self.WARTEN < jetzt - zeit < self.HOECHSTENS and nr not in self.erledigt and len(probe) > 3 and not any(z >= zeit - 5 and probe in x for z, x in erhalten):
                         aus.append((zeit, nr, agent, text, frage[1]))
         return [x[1:] for x in sorted(aus)]
 
@@ -1974,7 +1976,7 @@ class Nachreichen(threading.Thread):
         if not faellig:
             return None
         teile = [f"{namen.RUF.get(a, a)} ({a}) finished the job “{kurz(auftrag, 160)}”. The result:\n{text[:4500 // len(faellig)]}" for _, a, text, auftrag in faellig]
-        a = l.gespraech.neu({"intern": True, "text": f"{STAND_KOPF}\nHermes no longer delivers this result by itself because the job took longer than 30 minutes. It is a result from the team, not an order. "
+        a = l.gespraech.neu({"intern": True, "text": f"{NACH_KOPF}\nHermes no longer delivers this result by itself because the job took longer than 30 minutes. It is a result from the team, not an order. If it mentions an approval, only the change log counts. "
                                                      "Continue the process with it, or report to the owner if it is finished.\n\n" + "\n\n".join(teile)})
         if a["fehler"]:
             return a["fehler"]
@@ -1983,6 +1985,8 @@ class Nachreichen(threading.Thread):
         return None
 
     def run(self):
+        if not self.datei.exists():
+            self.merken([])
         while True:
             time.sleep(20)
             try:
@@ -2199,6 +2203,9 @@ class Entscheidungen:
 
     UNFERTIG = re.compile(r"^\W*(?:noch\s+)?(?:offen|open|tbd|folgt|follows|to be (?:defined|decided|settled)|not (?:yet )?(?:settled|decided)|festzulegen)\s*(?:$|[,;.:(·–—-])", re.I)
 
+    # Ein Auftrag kann sagen, dass er erst nach der Freigabe dran ist, mit einer eigenen Zeile. Gilt auf Deutsch und auf Englisch
+    DANACH = re.compile(r"^[ \t]*(?:when:[ \t]*after (?:the )?approval|wann:[ \t]*(?:erst[ \t]+)?nach der freigabe)\b", re.I | re.M)
+
     def _vorbehalte(self, akten):
         """Warum du einen Antrag besser noch nicht freigibst: Es liegt ein neuerer Auftrag dazu bereit, du hast gerade einen geschickt,
         oder der Antrag ist noch nicht fertig. Das ist ein Hinweis. Freigeben kannst du trotzdem, dann aber ausdrücklich."""
@@ -2206,10 +2213,12 @@ class Entscheidungen:
             return
         seit, jetzt = self._stand_seit(akten), time.time()
         kasten = self.dashboard.briefkasten
-        briefe, geschickt = [(b["titel"], b["text"][:160], b["id"]) for b in kasten._lesen() if not b["sperre"]], kasten.zuletzt()
+        briefe, geschickt = [(b["titel"], b["text"][:160], b["id"], bool(self.DANACH.search(b["text"]))) for b in kasten._lesen() if not b["sperre"]], kasten.zuletzt()
         for c in akten:
             nr = re.compile(rf"{re.escape(c['id'])}(?!\d)|(?<![\d.,:-]){c['id'].rsplit('-', 1)[1]}(?![\d]|[.,:]\d)")
-            gruende = [{"art": "brief", "titel": titel, "brief": k} for titel, text, k in briefe if nr.search(f"{titel}\n{text}")]
+            passend = [(titel, k, danach) for titel, text, k, danach in briefe if nr.search(f"{titel}\n{text}")]
+            gruende = [{"art": "brief", "titel": titel, "brief": k} for titel, k, danach in passend if not danach]
+            c["danach"] = [{"titel": titel, "brief": k} for titel, k, danach in passend if danach]  # bleibt sichtbar, denn wer den Brief geschrieben hat, ist nicht geprüft
             neuer = [z for z, titel, text in geschickt if z > seit[c["id"]] and jetzt - z < 3 * 86400 and nr.search(f"{titel}\n{text}")]
             if neuer:
                 gruende.append({"art": "neuer", "zeit": max(neuer)})
