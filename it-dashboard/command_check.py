@@ -19,14 +19,14 @@ LESEN = set(("echo printf ls date df du cat head tail wc grep sort uniq cut tr p
             "lsusb jq").split())
 # Lesebefehle, die mit bestimmten Angaben doch schreiben, stellen oder etwas starten: erlaubt sind nur diese Angaben
 ANGABEN = [re.compile(m) for m in (
-    r"date(?: (?:\+\S*(?: %\S*)*|-u|-R|-I\w*|--utc|--iso-8601\S*|--rfc-3339=\w+|/[tT]|-[dr] \S+|--date=\S+))*", r"hostname(?: -[fisdAI])?", r"arp(?: (?:-[aenv]+|[\d.]+))*", r"ss(?: -[a-zA-JL-Z0-9]+)*",
+    r"date(?: (?:\+\S*(?: %\S*)*|-u|-R|-I\w*|--utc|--iso-8601\S*|--rfc-3339=\w+|/[tT]|-[dr] \S+|--date=\S+))*", r"hostname(?: -[fisdAI])?", r"arp(?: (?:-[aenv]+|[\d.]+))*", r"ss(?: -[a-zA-CE-JL-Z0-9]+)*",  # ss: ohne -K (beendet Verbindungen) und -D (schreibt eine Datei)
     r"sort(?: (?:-[bdfghiMnRrVsuzcCm]+|-k ?[\d.,bdfghinrRMV]+|-t ?\S|[^\s/-]\S*|/[^\s/]/\S+))*", r"uniq(?: -[cdDuiz]+| -[fsw] ?\d+)*(?: [^\s-]\S*)?", r"file(?: (?:-[bikLhNpsz0]+|--mime\S*|--brief))*(?: [^\s-]\S*)*")]
 BEDINGT = set("date hostname arp ss sort uniq file".split())
 # Dateien und Angaben, die nach Zugangsdaten aussehen: Auch Lesen kommt dann immer zu dir
-HEIKEL = re.compile(r"\.env\b|auth\.json|login\.(?:old\.)?json|approval-code|schl(?:ue|ü)ssel|approval-token|allowed\.json|id_(?:rsa|ed25519|ecdsa)|\.(?:pem|pfx|p12|key|kdbx|ppk)\b|\.ssh\b|credential|passwor|passwd|kennwort|secret|geheim|token|cookies|login data|vault|key\s*=\s*clear|"
+HEIKEL = re.compile(r"\.env\b|auth\.json|login\.(?:old\.)?json|approval-code|schl(?:ue|ü)ssel|approval-token|allowed\.json|id_(?:rsa|ed25519|ecdsa)|\.(?:pem|pfx|p12|key|kdbx|ppk)\b|\.ssh\b|credential|passwor|passwd|kennwort|secret|geheim|token|cookies|login data|vault|api[-_ ]?key|key\s*=\s*clear|"
                     r"\bstate\.db|\bsam\b|securestring|clipboard", re.I)
 # Eine Zuweisung an diese Namen kann bestimmen, welches Programm überhaupt läuft
-UMGEBUNG = re.compile(r"\w*PATH\w*|LD_\w*|DYLD_\w*|BASH\w*|ENV|IFS|PS\w*|SHELL\w*|PROMPT\w*|COMSPEC|HOME|\w*OPT(?:ION)?S?|PAGER|\w*EDITOR|GIT\w*|PYTHON\w*|NODE\w*|LESS\w*|TMP|TEMP|TMPDIR", re.I)
+UMGEBUNG = re.compile(r"\w*PATH\w*|LD_\w*|DYLD_\w*|BASH\w*|ENV|IFS|PS\w*|SHELL\w*|PROMPT\w*|COMSPEC|HOME|\w*OPT(?:ION)?S?|\w*PAGER|\w*EDITOR|GIT\w*|PYTHON\w*|NODE\w*|LESS\w*|TMP|TEMP|TMPDIR", re.I)
 SYSTEM = re.compile(r"/(?:usr/)?s?bin|(?:[a-z]:|/[a-z])/windows/(?:system32|syswow64)(?:/(?:wbem|windowspowershell/v1\.0|openssh))?", re.I)
 AENDERN = set(("rm rmdir del erase rd mv move ren rename dd mkfs format diskpart shutdown reboot kill pkill killall taskkill chmod chown icacls takeown setx passwd useradd userdel net sc "
               "schtasks apt apt-get winget choco pip npm msiexec docker systemctl service crontab truncate").split())
@@ -75,10 +75,13 @@ WORUM = [(r"Win32_LogicalDisk|Get-Volume|Get-PSDrive|Get-Disk\b|Get-PhysicalDisk
 def entkernen(text):
     """PowerShell ohne Kommentare, Texte in Anführungszeichen durch Platzhalter ersetzt. In "…" eingesetzte $(…) bleiben stehen."""
     text = re.sub("[\u2018\u2019\u201a\u201b]", "'", re.sub("[\u201c\u201d\u201e]", '"', text))  # PowerShell nimmt auch typografische Anführungszeichen
+    text = re.sub("[\u2013\u2014\u2015]", "-", text)  # und Gedankenstriche als Minus: „–as“ ist „-as“
     aus, i, n = [], 0, len(text)
     while i < n:
         c = text[i]
         if text.startswith("<#", i):
+            if i and text[i - 1] not in " \t\n;({|":
+                return None  # mitten im Wort ist „<#“ kein Kommentar: „a<# …“ läuft danach weiter
             i = text.find("#>", i) + 2 if text.find("#>", i) >= 0 else n
         elif c == "#" and (i == 0 or text[i - 1] in " \t\n;({|"):
             i = text.find("\n", i) if text.find("\n", i) >= 0 else n
@@ -151,45 +154,78 @@ def powershell(text):
             aendert.append(wort)
         else:
             unklar.append(wort)
-    for typ in re.findall(r"(?<![\w$\])])\[([A-Za-z][\w.]*)(?:\[\])?\]", roh):  # Umwandlungen wie [ADSI] öffnen Wege, die kein Befehl verrät
+    # Umwandlungen wie [ADSI] öffnen Wege, die kein Befehl verrät. Auch hintereinander („[string][IO.StreamWriter]'x'“) und mit Leerzeichen („[ IO.StreamWriter ]“)
+    for typ in re.findall(r"(?<![\w$])\[\s*([A-Za-z][\w.]*)\s*(?:\[\s*\]\s*)?\]", roh):
         if typ.lower() not in TYPEN | {"object", "hashtable", "array", "switch", "void", "byte", "int64", "uint64", "int32", "uint32", "single", "float", "parameter", "cmdletbinding", "environment", "system.environment", "psobject"}:
             unklar.append(f"[{typ}]")
+    if re.search(r"(?<![\w$])\[\s*[A-Za-z][\w.]*\s*\[(?!\s*\])", roh):
+        unklar.append("[…[…]]")  # zusammengesetzte Typen
+    if re.search(r"(?<![\w-])-as\b(?!\s*(?:\[|(?:table|list)\b))", roh, re.I):
+        unklar.append("calls something by name")  # „'x' -as $typ“: Der Typ steht nicht da
     for davor, wort, rest in re.findall(r"(^|[|;\n{(=])\s*(%|foreach(?:-object)?)(?![\w-])\s*(-(?:process|begin|end)\s*\{|[^\n]?)", roh, re.I):
         if rest[-1:] != "{" and not (wort.lower() == "foreach" and rest == "(" and davor != "|"):
             unklar.append("calls something by name")  # „| ForEach-Object Kill“
-    if re.search(r"(?<=[)\]}\w])\s*(?:\.|::)\s*(?:\$|0\s|\(|\{)", re.sub(r"\d+(?:\.\d+)+", "0", roh)) or re.search(r"\.\s*foreach\s*\((?!\s*\{)", roh, re.I):
+    if re.search(r"[)\]}\w?]\s*(?:\.|::)\s*(?:\$|0\s|\(|\{)", re.sub(r"\d+(?:\.\d+)+", "0", roh)) or re.search(r"\.\s*foreach\s*\((?!\s*\{)", roh, re.I):
         unklar.append("calls something by name")  # „.$m()“, „.ForEach('Kill')“
     if re.search(r"(?:resolve-dnsname|test-(?:net)?connection|nslookup|ping)\b[^\n;|]*\"[^\"\n]*\$[^\"\n]*\.[a-z]{2,}\.?\"", text, re.I):
         unklar.append("sends something along in a network name")
-    if re.search(r"""(?:^|["'\s=(])(?:\\\\|//)[\w.]""", re.sub(r"https?://", "", text)):
+    if re.search(r"""(?:^|["'\s=(,]|::|\bfile:)(?:\\\\|//)[\w.?]""", re.sub(r"https?://", "", text), re.I):  # auch FileSystem::\\pc\x, file://pc/x und \\?\UNC\pc\x
         unklar.append("accesses another computer")
-    for typ, name in re.findall(r"\[([\w.\[\],]+)\]\s*::\s*(\w+)", roh):
+    for typ, name in re.findall(r"\[\s*([\w.\[\],]+)\s*\]\s*::\s*(\w+)", roh):
         if typ.lower() not in TYPEN and not (typ.lower() in ("environment", "system.environment") and (name.lower().startswith("get") or name.lower() in ("machinename", "username", "osversion", "processorcount", "newline", "is64bitoperatingsystem", "tickcount"))):
             unklar.append(f"[{typ}]::{name}")
-    for name in re.findall(r"[\w)\]}]\s*\.\s*([A-Za-z_]\w*)\s*\(", roh):
+    # „::“ gibt es nur hinter einem ausgeschriebenen Typ. „$t::Start()“ ruft auf, was in $t steht. Pfade wie Registry::HKLM zählen nicht
+    if len(re.findall(r"::", roh)) != len(re.findall(r"(?<![\w$)\]}])\[\s*[\w.\[\],]+\s*\]\s*::|(?<![\w$.\\)\]}])(?:Registry|FileSystem|Certificate)::", roh, re.I)):
+        unklar.append("calls something by name")
+    for name in re.findall(r"\.\s*([A-Za-z_]\w*)\s*\(", roh):  # auch hinter „?.“
         if name.lower() not in METHODEN | {"foreach"}:
             (aendert if re.match(r"delete|kill|stop|remove|terminate|create|put|change|set|start|write|invoke|copy|move|shutdown|reboot", name, re.I) else unklar).append(f".{name}()")
-    if re.search(r"(?:^|[\s;|({=])&\s*[\w$({0]", roh) or re.search(r"(?:^|[\n;|({=])\s*\.\s*[$({0\s]", roh):
+    if re.search(r"(?<!&)&(?!&)", re.sub(r"[1-6*]?>&[12]", " ", roh)) or re.search(r"(?:^|[\n;|({}=]|&&|\|\|)\s*\.\s*[$({0\s]", roh):
         unklar.append("starts another program")
-    if re.search(r"\$env:\w+\s*[+]?=|\$(?:global|script):?\w*:\w+\s*=", roh):
+    # auch „$env:A, $b = …“, „($env:A) = …“ und „$env:A -= …“
+    if re.search(r"\$env:\w+[\s)]*(?:,[^=\n;|{}()]*)?(?:[-+*/%?]{0,2}=(?!=)|\+\+|--)|\$(?:global|script):?\w*:\w+\s*=", roh, re.I):
         unklar.append("changes environment variables")
+    if re.search(r"\$(?!(?:env|global|script|local|private|using):)[A-Za-z_]\w*:[\w?*]", roh, re.I):
+        unklar.append("changes commands through a drive")  # „$function:whoami = …“, „$alias:ls = …“
     if re.search(r"\)\s*\.\s*\w+\s*=[^=]|\$\w+(?:\.\w+)+\s*=[^=]", roh):
         unklar.append("sets a property")
-    if re.search(r"(?<![0-9*&=\-])(?:[1-6*])?>{1,2}\s*(?!&1|\$null)\S", re.sub(r"[1-6*]?>&1|[1-6*]?>{1,2}\s*\$null", " ", roh)):
+    um = re.sub(r"[1-6*]?>&1|[1-6*]?>{1,2}\s*\$null", " ", roh)
+    if ">" in um:
         schreibt.append(">")
+    # Umleitungen stehen frei nach einem Abstand. Alles andere ist eine Rechnung, die in eine Datei schreibt („;7>x“, „$a*1>x“), oder nicht zu lesen
+    if len(re.findall(r">+", um)) != len(re.findall(UMLEITUNG, um)):
+        unklar.append("Contains characters that hide what is run.")
     # Jede Anweisung muss mit etwas Bekanntem beginnen. Was hier nicht vorkommt, ist unklar
-    stuecke = re.split(r"(&&|\|\||[\n;|{}()])", roh)
+    stuecke, lage = re.split(r"(&&|\|\||[\n;|{}()])", roh), []
     for k in range(0, len(stuecke), 2):
-        nach_klammer, s = k > 0 and stuecke[k - 1] in ")}", stuecke[k].strip()
+        davor, vorher = stuecke[k - 1] if k else "", stuecke[k - 2] if k else ""
+        if davor == "{":  # in @{ … } steht vor „=“ ein Schlüssel, überall sonst etwas, dem man zuweisen kann
+            lage.append("tabelle" if vorher.rstrip().endswith("@") else "block")
+        elif davor == "(":  # ebenso in [Parameter(Mandatory=$true)]
+            lage.append("tabelle" if re.fullmatch(r"\s*(?:[\[\]$,].*)?\[\s*[\w.]+\s*", vorher, re.S) else "klammer")
+        elif davor in (")", "}") and lage:
+            lage.pop()
+        nach_klammer, s, vorn = davor in (")", "}"), stuecke[k].strip(), davor != ")"
         if (gleich := re.split(r"(?<![<>=!])=(?!=)", s))[1:]:
-            s, nach_klammer = gleich[-1].strip(), False
+            # „shutdown /s =1“ ist keine Zuweisung: Steht links kein Ziel, wird ab dort alles als Befehl gelesen
+            ab = next((i for i, links in enumerate(gleich[:-1]) if not zuweisbar(links, i == 0 and lage[-1:] == ["tabelle"])), len(gleich) - 1)
+            if any("." in re.sub(r"\[[^\[\]]*\]|\d+\.\d+", "", links) for i, links in enumerate(gleich[:ab]) if i or lage[-1:] != ["tabelle"]):
+                unklar.append("sets a property")  # auch „$a[0].IsReadOnly = …“ und „(…)[0].LastWriteTime = …“
+            if ab:
+                s, nach_klammer, vorn = "=".join(gleich[ab:]).strip(), False, True
         elif m := re.match(r"\$[\w:]+\s+in\s+(.*)$", s, re.I | re.S):
-            s = m[1].strip()
+            s, vorn = m[1].strip(), True
         while m := re.match(r"(?:return|throw|exit|else|elseif|if|do|try|finally|begin|process|end|while|until|switch|for|foreach|catch|trap|default|param|break|continue|in)(?![\w-])\s*", s, re.I):
-            s = s[m.end():]
+            s, vorn = s[m.end():], True
         if not s or re.match(r"function\s+[\w-]+\s*$", s, re.I):
             continue
-        if re.match(r"[$@\[\-+*,:!?%<>]", s) or re.match(r"\d+(?:\.\d+)?(?:[kmgt]b)?(?![\w.\\/:])", s, re.I) or nach_klammer and re.match(r"\.\s*\w+|[/\]]", s):
+        if vorn and (m := re.match(r"(?:%|foreach-object)(?![\w-])\s*(.*)$", s, re.I | re.S)):
+            # an jeder Stelle, an der ein Befehl stehen kann: „return ForEach-Object -InputObject $p -MemberName Kill“
+            if stuecke[k + 1:k + 2] != ["{"] or not re.fullmatch(r"(?:-(?:process|begin|end))?", m[1].strip(), re.I):
+                unklar.append("calls something by name")
+            continue
+        # Hinter einer Klammer geht ein Ausdruck weiter: „(…).Name“, „(…) / 2“. Mit Abstand ist der Punkt ein Aufruf: „if (1) {}. C:\\x.ps1“
+        if re.match(r"[$@\[\-+*,:!?%<>]", s) or re.match(r"\d+(?:\.\d+)?(?:[kmgt]b)?(?![\w.\\/:])", s, re.I) or nach_klammer and (re.match(r"\.\w", stuecke[k]) or re.match(r"[/\]]", s)):
             continue
         m = re.match(r"([A-Za-z][\w.]*)(?=\s|$|,)", s)
         if re.match(r"[A-Za-z]+-[A-Za-z][A-Za-z0-9]*(?![\w.\\/:-])", s):
@@ -198,7 +234,8 @@ def powershell(text):
             unklar.append(s.split()[0][:40])
             continue
         w = m[1].lower().removesuffix(".exe")
-        if w in ALIASSE and not m[1].lower().endswith(".exe") or any(p.match(s) for p in NUR_SO) or w in LESEN - {"type", "where"} and nur_lesend(s.split()):
+        # „sc“ ohne .exe ist in Windows PowerShell Set-Content: „sc query x“ schreibt eine Datei
+        if w in ALIASSE and not m[1].lower().endswith(".exe") or m[1].lower() != "sc" and any(p.match(s) for p in NUR_SO) or w in LESEN - {"type", "where"} and nur_lesend(s.split()):
             continue
         (aendert if w in AENDERN | {"iex", "ri", "kill", "sp", "spps", "copy", "cp", "ni", "curl", "wget", "iwr", "irm", "saps"} else unklar).append(m[1])
     if HEIKEL.search(text):
@@ -210,9 +247,20 @@ def powershell(text):
     return ("ablage", eindeutig(schreibt)) if schreibt else ("liest", [])
 
 
+def zuweisbar(links, schluessel=False):
+    """Steht links vom „=“ ein Ziel wie $a, $a.b, [int]$a oder $a, $b? Als Schlüssel einer Tabelle genügt ein einzelnes Wort."""
+    links = re.sub(r"\s*([\[\],])\s*", r"\1", re.sub(r"[-+*/%?]{1,2}$", "", links.strip()).strip())
+    return not re.search(r"\s", links) and (schluessel or links[:1] in ("", "$", ".", "[", "]", ","))
+
+
 def nur_lesend(worte):
     """Ein Programm aus LESEN mit seinen Angaben. Bei einigen entscheidet erst die Angabe, ob es nur liest."""
     name = PureWindowsPath(worte[0]).name.lower().removesuffix(".exe")
+    # bash rechnet den Namen hinter -v aus: test -v 'a[$(…)]' und printf -v 'a[$(…)]' führen aus, was in der Klammer steht
+    if name in ("test", "[") and any(w in ("-v", "-R") for w in worte[1:]) or name == "printf" and worte[1:2] and worte[1].startswith("-v"):
+        return False
+    if name in ("ping", "nslookup", "tracert", "traceroute") and any("$" in w for w in worte[1:]):
+        return False  # der Name, nach dem gefragt wird, trägt sonst etwas nach draußen
     if name not in BEDINGT:
         return True
     zeile = " ".join([name, *worte[1:]])
@@ -220,6 +268,7 @@ def nur_lesend(worte):
 
 
 RANG = ["liest", "ablage", "unklar", "aendert"]
+UMLEITUNG = r"(?:^|(?<=[\s;|(){}]))[1-6*]?>{1,2}(?!>)"
 
 
 def eindeutig(liste):
@@ -228,7 +277,7 @@ def eindeutig(liste):
 
 def zerlegen(befehl):
     """Teilbefehle einer Shell-Zeile, Anführungszeichen beachtet. None: nicht sicher zerlegbar."""
-    teile, jetzt, i, zitat = [], "", 0, ""
+    teile, jetzt, i, zitat, geschuetzt = [], "", 0, "", -1
     if "\r" in befehl:
         return None
     while i < len(befehl):
@@ -248,7 +297,8 @@ def zerlegen(befehl):
         elif c == "\\":
             jetzt += befehl[i:i + 2]
             i += 1
-        elif c == "#" and (not jetzt or jetzt[-1] in " \t"):
+            geschuetzt = len(jetzt)
+        elif c == "#" and (not jetzt or jetzt[-1] in " \t" and geschuetzt != len(jetzt)):  # nach „\ “ beginnt kein Kommentar
             i = befehl.find("\n", i) if befehl.find("\n", i) >= 0 else len(befehl)
             continue
         elif c in ";\n" or befehl.startswith(("&&", "||"), i) or c == "|":
@@ -267,6 +317,26 @@ def ohne_zitat(t):
     if len(t) > 1 and t[0] == t[-1] == '"':
         return re.sub(r'\\([\\"$`])', r"\1", t[1:-1])
     return t[1:-1] if len(t) > 1 and t[0] == t[-1] == "'" else t
+
+
+def entzitiert(text):
+    """Ein Text so, wie ihn die Shell weitergibt: Anführungszeichen und Rückstriche aufgelöst, auch mitten im Wort ("Remove-"'Item')."""
+    aus, i, zitat = "", 0, ""
+    while i < len(text):
+        c = text[i]
+        if zitat == "'":
+            zitat, aus = ("", aus) if c == "'" else (zitat, aus + c)
+        elif c == "\\" and i + 1 < len(text) and (not zitat or text[i + 1] in '\\"$`\n'):
+            aus += text[i + 1].replace("\n", "")
+            i += 1
+        elif c in "'\"" and not zitat:
+            zitat = c
+        elif c == zitat:
+            zitat = ""
+        else:
+            aus += c
+        i += 1
+    return aus
 
 
 WORT = re.compile(r"""(?:[^\s"']+|"(?:\\.|[^"\\])*"|'[^']*')+""")
@@ -337,7 +407,7 @@ def pruefen(befehl, ablage=None):
             gut |= {m[1].lower() for m in re.finditer(r"\$(\w+)\s*=\s*(?:Join-Path\s+(?:-Path\s+)?\$(\w+)\s+['\"][^'\"$]*['\"]|\"\$(\w+)[\\/][^\"$]*\")", text, re.I) if (m[2] or m[3]).lower() in gut and ".." not in m[0]}
         # Wird eine dieser Variablen noch einmal anders gesetzt, zählt sie nicht mehr
         gut = {g for g in gut if len(re.findall(rf"\$(?:\w+:)?{g}\s*[+\-*/]?=", text, re.I)) == 1}
-        ziele = [m[1] or m[2] for m in re.finditer(r"(?:Out-File|Set-Content|Add-Content|Export-Csv|Export-Clixml|Tee-Object|Start-Transcript)\b(?:\s+-(?!FilePath|LiteralPath|Path)\w+(?::?\s*\$?\w+)?)*\s*(?:-(?:FilePath|LiteralPath|Path)\s+)?(\"[^\"]*\"|'[^']*'|\([^)]*\)|\$?[^\s;|]+)|(?<![0-9*&=\-])>{1,2}\s*(\"[^\"]*\"|'[^']*'|\$?[^\s;|&]+)", text, re.I)]
+        ziele = [m[1] or m[2] for m in re.finditer(r"(?:Out-File|Set-Content|Add-Content|Export-Csv|Export-Clixml|Tee-Object|Start-Transcript)\b(?:\s+-(?!FilePath|LiteralPath|Path)\w+(?::?\s*\$?\w+)?)*\s*(?:-(?:FilePath|LiteralPath|Path)\s+)?(\"[^\"]*\"|'[^']*'|\([^)]*\)|\$?[^\s;|]+)|" + UMLEITUNG + r"\s*(\"[^\"]*\"|'[^']*'|\$?[^\s;|&]+)", text, re.I)]
         if not ziele:
             return False
         for z in ziele:
@@ -362,9 +432,10 @@ def pruefen(befehl, ablage=None):
             t = t[m.end():]
         if not t:
             continue
-        W = WORT.findall(t)
-        if W[0] == "timeout" and len(W) > 2:
-            W = W[2:]
+        O = list(WORT.finditer(t))
+        if O[0][0] == "timeout" and len(O) > 2:
+            O = O[2:]
+        W = [o[0] for o in O]
         erstes = PureWindowsPath(ohne_zitat(W[0])).name.lower().removesuffix(".exe")
         ordner = re.sub(r"[\\/][^\\/]*$", "", ohne_zitat(W[0])).replace("\\", "/") if re.search(r"[\\/]", W[0]) else ""
         blank = re.sub(r"\\.|\"(?:\\.|[^\"\\])*\"|'[^']*'", " 0 ", t)
@@ -391,9 +462,10 @@ def pruefen(befehl, ablage=None):
                 skript(W[k + 1])
             elif art == "befehl" and " ".join(W[k + 1:]).strip("\"' ") not in ("", "-"):
                 # Ein $ ohne \ davor ersetzt schon die Shell. Was dann bei PowerShell ankommt, steht hier nicht
-                if any(re.search(r"(?<!\\)(?:\\\\)*\$", re.sub(r"'[^']*'", "", w) if not w.startswith('"') else w) for w in W[k + 1:]):
+                # Dasselbe gilt für * ? [ { ohne Anführungszeichen: Dort setzt die Shell Dateinamen ein, und ein Name wie „;Remove-Item x;“ wird zum Befehl
+                if any(re.search(r"(?<!\\)(?:\\\\)*\$", re.sub(r"'[^']*'", "", w) if not w.startswith('"') else w) for w in W[k + 1:]) or re.search(r"[*?\[{]", re.sub(r"\\.|\"(?:\\.|[^\"\\])*\"|'[^']*'", "", t[O[k + 1].start():])):
                     melden("unklar", "The shell inserts something into the command.")
-                s, f = powershell(" ".join(ohne_zitat(w) for w in W[k + 1:]))
+                s, f = powershell(entzitiert(t[O[k + 1].start():]))  # genau der Text, der bei PowerShell ankommt
                 melden("aendert" if s == "ablage" else s, *(["writes files"] if s == "ablage" else f))
             elif art == "?" and w.startswith("-e"):
                 melden("unklar", "The command is encoded.")
@@ -412,6 +484,8 @@ def pruefen(befehl, ablage=None):
         elif SKRIPT.search(erstes) or erstes in ("bash", "sh", "python", "python3", "node", "cmd", "py"):
             ziel = next((w for w in W if SKRIPT.search(ohne_zitat(w))), None)
             skript(ziel) if ziel else melden("unklar", erstes)
+        elif erstes in BEDINGT | {"test", "[", "printf"} and re.search(r"[*?{]|\[\S", blank):
+            melden("unklar", erstes)  # die Shell setzt Dateinamen ein, und ein Name wie „--output=x“ oder „-v“ wird zur Angabe
         elif "$" not in t and any(p.match(" ".join([erstes, *W[1:]])) for p in NUR_SO) or erstes in LESEN and nur_lesend([re.sub(r"[\"'\\]", "", w) for w in W]):
             melden("liest")
         else:

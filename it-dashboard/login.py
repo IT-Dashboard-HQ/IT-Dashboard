@@ -70,6 +70,8 @@ def _lesen():
                 s = DATEI.stat()
                 marke = (s.st_mtime_ns, s.st_size)
                 if _gelesen[0] != marke:
+                    if os.name != "nt" and s.st_mode & 0o077:  # von einer älteren Version: war für alle Konten des Rechners lesbar
+                        os.chmod(DATEI, 0o600)
                     daten = json.loads(DATEI.read_text(encoding="utf-8"))
                     if not isinstance(daten, dict) or not {"passwort", "totp", "stand"} <= daten.keys():
                         raise ValueError("Credentials incomplete")
@@ -85,7 +87,12 @@ def _lesen():
 def _schreiben(daten):
     with SPERRE:
         tmp = DATEI.with_suffix(".tmp")
-        tmp.write_text(json.dumps(daten, indent=1), encoding="utf-8")
+        # Auf Linux und macOS nur für dein Konto lesbar: Darin steht das Geheimnis, aus dem die Codes entstehen. Unter Windows regelt das der Ordner
+        griff = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(griff, "w", encoding="utf-8") as f:
+            if os.name != "nt":
+                os.fchmod(griff, 0o600)  # falls die Datei von einem abgebrochenen Lauf übrig ist
+            f.write(json.dumps(daten, indent=1))
         for versuch in range(20):
             try:
                 os.replace(tmp, DATEI)
