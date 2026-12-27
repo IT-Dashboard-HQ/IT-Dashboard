@@ -32,7 +32,7 @@
   "it-dashboard/report.py": "9848ab0ee2d811e49f2897d56008e1b4297057d30f86124c2254a35d5b9ecb4e",
   "it-dashboard/sound_level.py": "9b8d9b8a22e4b2a47623441f48675d2c07f4e14e46624674c018c743fe01848b",
   "it-dashboard/stage.py": "6b469ca0a44d23c538b23a0e9065b16d17a59ad2a9f0a0b6c2c71bd2bb2d6532",
-  "it-dashboard/team.py": "202cdc602d2ccd03e197aae1416ecfa8074710698a54cd6e527592e761e2e7f5",
+  "it-dashboard/team.py": "eef0f5e956fb036f008b76bbf1a6c682e44f770decc3ce547ffafa305e9f2969",
   "it-dashboard/templates/de/agent.md": "fe7ad260246bc4e6cf8be2cbdc16352937f948278728753cbbe1aee66d74aedf",
   "it-dashboard/templates/de/changes.md": "8b2d4617e88988192bf6c94d4b5753c21747c2ea963ca780b6c68dde4aaf7aa4",
   "it-dashboard/templates/de/decisions.md": "dbfb5b05f98fb2875198a8dd88067934b216dd22d2f7779615dd334dd038e3e4",

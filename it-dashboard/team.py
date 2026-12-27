@@ -217,17 +217,69 @@ def fehlt(kennung):
     return luecken
 
 
+def zettel(kennung):
+    """Liegt da, solange Hermes ein Profil anlegt. Außerhalb des Profils, denn das gibt es noch nicht."""
+    return HIER / f"team-{kennung}.tmp"
+
+
+def unterbrochen(kennung):
+    """Hermes hat das Anlegen nicht zu Ende gebracht. Nur ein frischer Zettel zählt, sonst könnte es inzwischen ein eigenes Profil des Nutzers sein."""
+    try:
+        return heim(kennung).exists() and time.time() - zettel(kennung).stat().st_mtime < 86400
+    except OSError:
+        return False
+
+
 def halb_fertig(kennung):
-    return (heim(kennung) / "team-in-progress").exists()
+    return (heim(kennung) / "team-in-progress").exists() or unterbrochen(kennung)
+
+
+RUHE = 10  # Sekunden
+
+
+def ruhe(ziel):
+    """Reißt nur die Verbindung ab, legt das Gateway trotzdem weiter an. Wartet, bis sich im Profil nichts mehr ändert."""
+    vorher, seit, ende = None, time.time(), time.time() + 12 * RUHE
+    while time.time() < ende and time.time() - seit < RUHE:
+        try:
+            jetzt = sum(1 for _ in ziel.rglob("*"))
+        except OSError:
+            jetzt = -1
+        if jetzt != vorher:
+            vorher, seit = jetzt, time.time()
+        time.sleep(min(1, RUHE))
+
+
+def profil(kennung, rolle):
+    """Läuft das Gateway, legt Hermes ein Profil dort an. Geht dabei die Verbindung verloren, ist offen, ob es fertig wurde: Zugangsschlüssel oder Skills
+    können fehlen. Dann kommt das angefangene Profil weg und es geht von vorn los."""
+    ziel = heim(kennung)
+    if unterbrochen(kennung):
+        hermes("profile", "delete", kennung, "--yes")
+    for versuch in range(3):
+        zettel(kennung).write_text("", encoding="utf-8")
+        try:
+            hermes("profile", "create", kennung, "--no-alias", "--description", rolle["beschreibung"])
+            break
+        except (Fehler, subprocess.TimeoutExpired) as f:
+            if isinstance(f, Fehler) and "gateway" not in str(f).lower():
+                zettel(kennung).unlink(missing_ok=True)
+                raise
+            ruhe(ziel)
+            if ziel.exists():
+                hermes("profile", "delete", kennung, "--yes")
+            if versuch == 2:
+                raise
+    if not ziel.is_dir():
+        raise Fehler(f"{ziel}?")
 
 
 def anlegen(sprache, kennung, rolle):
     ziel, merker = heim(kennung), heim(kennung) / "team-in-progress"
-    if not ziel.exists():
-        hermes("profile", "create", kennung, "--no-alias", "--description", rolle["beschreibung"])
-        if not ziel.is_dir():
-            raise Fehler(f"{ziel}?")
+    if not merker.exists() and (not ziel.exists() or unterbrochen(kennung)):
+        profil(kennung, rolle)
     merker.write_text("", encoding="utf-8")  # bricht es hier ab, macht der nächste Lauf weiter
+    zettel(kennung).unlink(missing_ok=True)
     schreiben(ziel / "SOUL.md", seele(sprache, kennung, rolle))
     schreiben(ziel / "profile.yaml", ausweis(kennung, rolle))
     einstellen(kennung)

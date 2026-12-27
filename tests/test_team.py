@@ -19,7 +19,15 @@ h, a = pathlib.Path(os.environ["HERMES_HOME"]), sys.argv[1:]
 open(h / "aufrufe.log", "a").write(" ".join(a) + "\\n")
 if a[:2] == ["profile", "create"]:
     if a[2] == os.environ.get("KAPUTT"): sys.exit("kein Platz")
+    n, wie = h / ("weg-" + a[2]), os.environ.get("ABRISS", "").split(",")
+    if a[2] == wie[0] and (not n.exists() or "immer" in wie):
+        n.write_text("")
+        if "halb" in wie: (h / "profiles" / a[2]).mkdir(parents=True); (h / "profiles" / a[2] / "halb").write_text("")
+        sys.exit("Error: lost the running gateway during the create (GatewayClientError); the running gateway may have created 'x'")
     (h / "profiles" / a[2]).mkdir(parents=True); (h / "profiles" / a[2] / "SOUL.md").write_text("Vorgabe")
+if a[:2] == ["profile", "delete"]:
+    if "klemmt" in os.environ.get("ABRISS", ""): sys.exit("in Benutzung")
+    import shutil; shutil.rmtree(h / "profiles" / a[2])
 if a[2:4] == ["approvals", "test"]: sys.exit(0 if os.environ.get("ALT") else 3)
 if a[2:4] == ["config", "get"]: print("  - image_gen" if "toolsets" in a[4] else "600")
 '''
@@ -43,7 +51,7 @@ def bauen(ordner):
     (h / "b").mkdir()
     (h / "it-dashboard").mkdir()
     for n in ("team.py", "templates"):
-        os.symlink(HIER / n, h / "it-dashboard" / n) if n == "templates" else (h / "it-dashboard" / n).write_text((HIER / n).read_text(encoding="utf-8"), encoding="utf-8")
+        os.symlink(HIER / n, h / "it-dashboard" / n) if n == "templates" else (h / "it-dashboard" / n).write_text((HIER / n).read_text(encoding="utf-8").replace("RUHE = 10 ", "RUHE = 0 "), encoding="utf-8")
     (h / "b" / "hermes").write_text(FALSCH % sys.executable)
     (h / "b" / "hermes").chmod(0o755)
     (h / "config.yaml").write_text("agent:\n  disabled_toolsets:\n    - image_gen\n")
@@ -82,6 +90,18 @@ with tempfile.TemporaryDirectory() as o:
     ok("Fehler bei einem: der Haupt-Agent bleibt, wie er ist", a.returncode == 1 and (h / "SOUL.md").read_text() == "Mein Agent" and "6 of 8 ready" in a.stdout)
     a = lauf(h, "--language", "en", "--yes")
     ok("Zweiter Versuch ergänzt den Rest", a.returncode == 0 and "8 of 8 ready" in a.stdout)
+
+for wie in ("pc", "pc,halb"):
+    with tempfile.TemporaryDirectory() as o:
+        h = bauen(o)
+        a = lauf(h, "--language", "en", "--yes", ABRISS=wie)
+        ok(f"Verbindung zum Gateway reißt ab ({wie}): neuer Anlauf, alle bereit", a.returncode == 0 and "8 of 8 ready" in a.stdout and not (h / "profiles/pc/halb").exists() and not list((h / "it-dashboard").glob("*.tmp")))
+with tempfile.TemporaryDirectory() as o:
+    h = bauen(o)
+    a = lauf(h, "--language", "en", "--yes", ABRISS="pc,halb,immer,klemmt")
+    ok("Bleibt es dabei: Haupt-Agent unverändert", a.returncode == 1 and (h / "SOUL.md").read_text() == "Mein Agent" and (h / "profiles/pc/halb").exists())
+    a = lauf(h, "--language", "en", "--yes")
+    ok("Neuer Start räumt den halben Agenten weg und macht fertig", a.returncode == 0 and "8 of 8 ready" in a.stdout and not (h / "profiles/pc/halb").exists())
 
 for sprache in ("en", "de"):
     with tempfile.TemporaryDirectory() as o:
