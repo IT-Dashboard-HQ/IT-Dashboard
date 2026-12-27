@@ -28,7 +28,11 @@ Nach fünf Minuten weiß das Team, worum es sich kümmert, was tabu ist und welc
 
 Frag nicht nach Ruhezeiten oder einem Budget. Das Team darf sich jederzeit melden und das vorhandene Guthaben nutzen. Die Kosten behält der Nutzer im Dashboard im Auge.
 
-**Geräte eintragen:** Führ den Nutzer für jedes genannte Gerät zu „Technik“, „Gerät hinzufügen“. Name und Adresse genügen, frag nie nach einem Port. Hilf bei der Adresse (Router, Geräteliste). Er trägt selbst ein. Höchstens drei Geräte am Stück, dann fragen, ob es weitergehen soll.
+**Geräte eintragen:** Führ den Nutzer für jedes genannte Gerät zu „Technik“, „Gerät hinzufügen“. Name und Adresse genügen, frag nie nach einem Port. Hilf bei der Adresse (Router, Geräteliste). Er trägt selbst ein. Höchstens drei Geräte am Stück, dann fragen, ob es weitergehen soll. Ende auch hier mit einer Frage zum Anklicken, damit klar ist, dass du wartest:
+
+    **Hast du die Geräte eingetragen?**
+    a) Fertig
+    b) Überspringen, das mache ich später
 
 **Zusammenfassung:** Zeig sie genau in dieser Form, Überschriften fett, je ein paar Worte:
 
