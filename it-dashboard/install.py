@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -103,6 +104,19 @@ def sprache_merken(sprache):
     werte = update.json_lesen(datei, {})
     if werte.get("sprache") != sprache:
         update.ersetzen(datei, json.dumps({**werte, "sprache": sprache}, ensure_ascii=False, indent=1).encode("utf-8"))
+
+
+def internet(frist=0):
+    """Gleich nach dem Einschalten ist das Netz oft noch nicht da. Wartet höchstens frist Sekunden."""
+    ende = time.time() + frist
+    while True:
+        try:
+            socket.create_connection(("1.1.1.1", 443), 3).close()
+            return True
+        except OSError:
+            if time.time() >= ende:
+                return False
+            time.sleep(2)
 
 
 def ki_antwortet():
@@ -260,10 +274,13 @@ def main():
     try:
         if not teamda:
             los("ki")
+            netz = internet()
             grund = ki_antwortet()
+            if grund and not netz and internet(45):
+                grund = ki_antwortet()
             if grund:
-                b or print(t["ki_fehlt"])
-                if b.frage([t["ki_fehlt"]], [], t["ki_frage"]).strip().lower() not in NEIN if b else ja(t["ki_frage"]):
+                b or print(t["ki_fehlt"], grund, sep="\n")
+                if b.frage([t["ki_fehlt"]], [buehne.klartext(grund)], t["ki_frage"]).strip().lower() not in NEIN if b else ja(t["ki_frage"]):
                     b and b.aus(leeren=True)
                     subprocess.run([team.programm(), "setup"], env={**os.environ, "HERMES_HOME": str(HERMES)}, cwd=str(Path.home()))
                     b.an() if b else print()

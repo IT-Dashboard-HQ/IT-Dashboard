@@ -38,6 +38,12 @@ netz(github("9.1.0", N)); w = update.neues("9.1.0", JETZT); ok("Neuerungen nur s
 update.hole = echt
 for x, soll in (("https://github.com/a", 1), ("https://objects.githubusercontent.com/a", 1), ("http://github.com/a", 0), ("https://github.com.evil.example/a", 0), ("https://evilgithubusercontent.com/a", 0), ("https://github.com:8443/a", 0), ("file:///etc/passwd", 0)): ok(f"Adresse {x}: {'ja' if soll else 'nein'}", update.erlaubte_adresse(x) == bool(soll))
 
+# Die Nachricht nach dem Update gehört zu der Version, die wirklich läuft
+import dashboard
+dashboard.HIER = T / "leer"; A = dashboard.Aktualisierung()
+def notiz(stand, von, nach): (T / "leer" / update.STATUS).write_text(json.dumps({"stand": stand, "von": von, "nach": nach, "zeit": time.time()})); return A.stand()["ergebnis"]
+ok("Nachricht: gerade eingespielt", notiz("gut", "0.1.0", JETZT)); ok("keine von einem früheren Update", notiz("gut", "0.0.9", "0.1.0") is None); ok("Nachricht: zurückgeholt", notiz("zurueck", JETZT, "9.9.9")); ok("keine, wenn es danach doch geklappt hat", notiz("zurueck", "0.1.0", JETZT) is None)
+
 # Ein ganzer Durchlauf
 def frei():
     with socket.socket() as s: s.bind(("127.0.0.1", 0)); return s.getsockname()[1]

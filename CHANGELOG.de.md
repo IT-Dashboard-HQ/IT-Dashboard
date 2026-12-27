@@ -13,6 +13,9 @@ _Noch nichts._
 - Nach einem Update bekommen Agenten mit den mitgelieferten Anweisungen die neuen. Anweisungen, die du selbst geändert hast, bleiben
 - Unter „Ansicht“: deine Version, nach einer neuen suchen und ein Schalter für den täglichen Blick zu GitHub
 
+### Behoben
+- Installer: Ist das Internet noch nicht da, wartet er und versucht es noch einmal. Antwortet der KI-Anbieter nicht, steht der Grund gleich dabei
+
 ## [1.0.0] - 2026-12-27
 
 Erste öffentliche Version.

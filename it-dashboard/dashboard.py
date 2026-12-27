@@ -2634,6 +2634,8 @@ class Aktualisierung:
                 return
             fertig = ablagen[-1] / "anweisungen.json"
             aus = json.loads(fertig.read_text(encoding="utf-8")) if fertig.exists() else team.erneuern(ablagen[-1])
+            if time.time() - fertig.stat().st_mtime > 7 * self.TAG:
+                return
             self.anweisungen = {"id": ablagen[-1].name, "erneuert": [a["id"] for a in aus["erneuert"]], "eigene": aus["eigene"]}
         except (OSError, ValueError, KeyError, TypeError) as fehler:
             print("Instructions after the update:", fehler)
@@ -2653,6 +2655,8 @@ class Aktualisierung:
         letztes = update.json_lesen(HIER / update.STATUS, None)
         if not isinstance(letztes, dict) or time.time() - letztes.get("zeit", 0) > 7 * self.TAG or letztes.get("stand") not in ("gut", "zurueck", "schlimm"):
             letztes = None
+        elif letztes["stand"] != "schlimm" and letztes.get("nach" if letztes["stand"] == "gut" else "von") != VERSION:
+            letztes = None  # inzwischen läuft eine andere, zum Beispiel über Install.cmd
         return {"da": self.da and self.da["version"], "suche": einstellung("update_suche") is not False, "ergebnis": letztes, "anweisungen": self.anweisungen}
 
     def einzelheiten(self, _=None):

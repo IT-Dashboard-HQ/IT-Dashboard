@@ -26,5 +26,6 @@ export function nachricht(voll) {
   const u = S.stand && S.stand.update, e = u && u.ergebnis, a = u && u.anweisungen; if (!e && !a) return null; const namen = l => l.map(i => voll(i === "default" ? "leiter" : i)).join(", ");
   if (e && e.stand !== "gut") return { id: "e" + e.zeit, titel: "The update did not work", text: e.stand === "zurueck" ? `Your previous version ${e.von} is running again. Nothing was lost.` : "The old files could not be put back completely. They are in the folder “backup” of the dashboard.", schlimm: true };
   const text = [e && e.plugin ? "If you decide in Telegram: restart Hermes too." : "", a && a.erneuert.length ? `New instructions for: ${namen(a.erneuert)}. They apply from the next chat.` : "", a && a.eigene.length ? `Unchanged, because they have instructions of their own: ${namen(a.eigene)}.` : ""].filter(Boolean).join(" ");
-  return e ? { id: "g" + e.zeit + (a ? a.id : ""), titel: `Version ${e.nach} is running`, text: text || "Everything went well." } : text ? { id: a.id, titel: `Version ${S.stand.version} is running`, text } : null;
+  /* Kommt die Nachricht von den Anweisungen erst nach „Verstanden“, wird sie noch gezeigt */
+  return { id: `v${S.stand.version}${a && a.erneuert.length + a.eigene.length ? "a" : ""}`, titel: `Version ${S.stand.version} is running`, text: text || "Everything went well." };
 }

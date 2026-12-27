@@ -16,6 +16,9 @@ _Nothing yet._
 - After an update, agents that still have the instructions they came with get the new ones. Instructions you changed yourself stay as they are
 - Under "View": your version, look for a new one, and a switch for the daily look at GitHub
 
+### Fixed
+- Installer: if the internet is not ready yet, it waits and tries again. If the AI provider does not answer, it says why right away
+
 ## [1.0.0] - 2026-12-27
 
 First public version.
