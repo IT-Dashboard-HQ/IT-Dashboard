@@ -4,6 +4,10 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 
 ## [Unveröffentlicht]
 
+_Noch nichts._
+
+## [1.1.0] - 2026-12-27
+
 ### Neu
 - Update mit einem Klick: Das Dashboard meldet sich, wenn es eine neue Version gibt, zeigt, was neu ist, sichert alles, aktualisiert und startet neu. Startet die neue Version nicht, kommt die alte von selbst zurück
 - Nach einem Update bekommen Agenten mit den mitgelieferten Anweisungen die neuen. Anweisungen, die du selbst geändert hast, bleiben
@@ -40,5 +44,6 @@ Erste öffentliche Version.
 - Das Team hat genau acht feste Rollen
 - Höchstens 200 Geräte mit je einem geprüften Dienst
 
-[Unveröffentlicht]: ../../compare/v1.0.0...HEAD
+[Unveröffentlicht]: ../../compare/v1.1.0...HEAD
+[1.1.0]: ../../releases/tag/v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0

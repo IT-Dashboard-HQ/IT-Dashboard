@@ -1,5 +1,5 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "hinweise": {
   "1.1.0": "Only if the user has to do something. In German: ### Vor dem Update"
  },
@@ -16,7 +16,7 @@
   "it-dashboard/dashboard.css": "b4848c879984956d3e7e7808d3e3169270e665136b9020b7ec96d872064eaeb6",
   "it-dashboard/dashboard.de.js": "04418594937516afc4af2787045eb6ccb9f7fb1a420aee66a34968aeed96f5c3",
   "it-dashboard/dashboard.js": "9a15c7d263e6a9a3626d9f0a21bbb0ab5fa212509f426326cc57cf91bbf80efb",
-  "it-dashboard/dashboard.py": "47e114237ef19e724e0238fe3af40472272653f7e7d3ec5e1496c899160252e8",
+  "it-dashboard/dashboard.py": "74c295f03940f71eb3efc4cdb45002ade4ab457d449746b509e40ad9ef6487aa",
   "it-dashboard/encryption.py": "8936bdd442e2bfdb4d18103d3bf81ea15cd2e6c8febe5a87e0079a9eceb7da9f",
   "it-dashboard/font/Saira-LICENSE.txt": "15698e92b26e825870a67c019d40fad6ba526931cf02fc1e7d050814203f498c",
   "it-dashboard/font/saira.woff2": "d5f1ee1ce85a2f6611d76bcd98738132f4706b099dc167f02c2093a1ec5eb975",

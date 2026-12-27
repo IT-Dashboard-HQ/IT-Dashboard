@@ -7,6 +7,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [1.1.0] - 2026-12-27
+
 ### Added
 - Update with one click: the dashboard tells you when there is a new version, shows what is new, backs everything up, updates and restarts. If the new version does not start, the old one comes back by itself
 - After an update, agents that still have the instructions they came with get the new ones. Instructions you changed yourself stay as they are
@@ -57,5 +61,6 @@ Only if the user has to do something. In German: ### Vor dem Update
 ### Removed
 -->
 
-[Unreleased]: ../../compare/v1.0.0...HEAD
+[Unreleased]: ../../compare/v1.1.0...HEAD
+[1.1.0]: ../../releases/tag/v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0
