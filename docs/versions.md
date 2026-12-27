@@ -16,7 +16,7 @@ See the [changelog](../CHANGELOG.md) for what is new.
 
 ## Getting a new version
 
-**From version 1.1.0:** The dashboard tells you when there is a new version. Click **See what is new**, then **Update now**. After about a minute the page reloads by itself. This works on the PC the dashboard runs on.
+**From version 1.1.0:** The dashboard tells you when there is a new version. Click **See what is new**, then **Update now**. After about a minute the page reloads by itself, and you sign in again. This works on the PC the dashboard runs on.
 
 **From version 1.0.0, or if you prefer to do it by hand:**
 

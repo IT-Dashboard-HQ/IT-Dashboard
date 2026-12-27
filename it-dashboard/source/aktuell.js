@@ -16,7 +16,7 @@ export async function neueVersion(melde) {
     el("header", {}, el("b", { k: "nr" }, "New"), el("div", {}, el("h2", { id: "ak-t" }, `Version ${n.version}`), el("p", { k: "hin" }, `You have ${n.ist}.`)), schliessen),
     el("div", { k: "blatt" }, el("div", { k: "bogen" }, liste.length ? liste : el("p", {}, "The list of changes could not be loaded. You can still update.")),
       n.eigene.length ? el("p", { k: "hin" }, `You changed these program files yourself. They will be replaced, your copies are kept in the backup: ${n.eigene.join(", ")}`) : null,
-      el("p", { k: "hin" }, "Your settings, login, devices, reports and chats stay as they are. Everything that is replaced is backed up first. If the new version does not start, the old one comes back by itself."),
+      el("p", { k: "hin" }, "Your settings, login, devices, reports and chats stay as they are. Everything that is replaced is backed up first. If the new version does not start, the old one comes back by itself. Afterwards you sign in again."),
       amPc() ? null : el("p", { k: "hin" }, "You can only update on the PC the dashboard runs on.")),
     el("div", { k: "knoepfe" }, meld, spaeter, los)));
   document.body.append(d); d.showModal(); d.querySelector(".blatt").scrollTop = 0;

@@ -2458,7 +2458,7 @@
   "You have {}.": "Du hast {}.",
   "The list of changes could not be loaded. You can still update.": "Die Liste der Änderungen ließ sich nicht laden. Aktualisieren kannst du trotzdem.",
   "You changed these program files yourself. They will be replaced, your copies are kept in the backup: {}": "Diese Programmdateien hast du selbst geändert. Sie werden ersetzt, deine Fassung liegt danach in der Sicherung: {}",
-  "Your settings, login, devices, reports and chats stay as they are. Everything that is replaced is backed up first. If the new version does not start, the old one comes back by itself.": "Einstellungen, Zugang, Geräte, Berichte und Chats bleiben, wie sie sind. Alles, was ersetzt wird, wird vorher gesichert. Startet die neue Version nicht, kommt die alte von selbst zurück.",
+  "Your settings, login, devices, reports and chats stay as they are. Everything that is replaced is backed up first. If the new version does not start, the old one comes back by itself. Afterwards you sign in again.": "Einstellungen, Zugang, Geräte, Berichte und Chats bleiben, wie sie sind. Alles, was ersetzt wird, wird vorher gesichert. Startet die neue Version nicht, kommt die alte von selbst zurück. Danach meldest du dich neu an.",
   "You can only update on the PC the dashboard runs on.": "Aktualisieren geht nur an dem PC, auf dem das Dashboard läuft.",
   "The update did not work": "Das Update hat nicht geklappt",
   "Your previous version {} is running again. Nothing was lost.": "Deine bisherige Version {} läuft wieder. Es ist nichts verloren gegangen.",

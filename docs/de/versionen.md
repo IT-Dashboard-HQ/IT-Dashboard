@@ -14,7 +14,7 @@ Was neu ist, steht im [Changelog](../../CHANGELOG.de.md).
 
 ## Neue Version holen
 
-**Ab Version 1.1.0:** Das Dashboard meldet sich, wenn es eine neue Version gibt. Klick auf **Ansehen**, dann auf **Jetzt aktualisieren**. Nach etwa einer Minute lädt die Seite von selbst neu. Das geht an dem PC, auf dem das Dashboard läuft.
+**Ab Version 1.1.0:** Das Dashboard meldet sich, wenn es eine neue Version gibt. Klick auf **Ansehen**, dann auf **Jetzt aktualisieren**. Nach etwa einer Minute lädt die Seite von selbst neu, und du meldest dich wieder an. Das geht an dem PC, auf dem das Dashboard läuft.
 
 **Von Version 1.0.0 aus, oder wenn du es lieber von Hand machst:**
 
