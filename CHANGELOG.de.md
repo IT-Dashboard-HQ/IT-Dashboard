@@ -4,7 +4,10 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 
 ## [Unveröffentlicht]
 
-_Noch nichts._
+### Sicherheit
+- Die Prüfung, ob ein riskanter Befehl nur liest, ist strenger. Mehrere Schreibweisen, mit denen ein ändernder Befehl als Nachsehen durchging, gelten nicht mehr als harmlos. Das zählt, wenn du reines Nachsehen für eine Stunde erlaubst: Solche Befehle kommen jetzt wieder zu dir
+- Ein Befehl für PowerShell wird jetzt genau so gelesen, wie ihn die Shell weitergibt, auch wenn Anführungszeichen mitten im Wort stehen
+- Unter Linux und macOS kann nur noch dein eigenes Konto die Datei mit deinen Anmeldedaten lesen
 
 ## [1.1.0] - 2026-12-27
 

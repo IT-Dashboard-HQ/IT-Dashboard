@@ -2352,6 +2352,7 @@
   "The script could not be read completely.": "Das Skript war nicht vollständig lesbar.",
   "accesses another computer": "greift auf einen anderen Computer zu",
   "calls something by name": "ruft etwas über einen Namen auf",
+  "changes commands through a drive": "ändert Befehle über ein Laufwerk",
   "changes environment variables": "ändert Umgebungsvariablen",
   "checksums, to compare before and after": "Prüfsummen, zum Vergleich vorher und nachher",
   "files and folders and their size": "Dateien und Ordner und ihre Größe",

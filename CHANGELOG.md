@@ -7,7 +7,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 
 ## [Unreleased]
 
-_Nothing yet._
+### Security
+- The check that decides whether a risky command only reads is stricter. Several ways of writing a command that changes something no longer pass as read-only. This matters if you let the dashboard answer read-only checks for an hour: such commands now come to you again
+- A command for PowerShell is now read exactly the way the shell hands it over, also when quotation marks stand in the middle of a word
+- On Linux and macOS only your own account can read the file with your sign-in data
 
 ## [1.1.0] - 2026-12-27
 
