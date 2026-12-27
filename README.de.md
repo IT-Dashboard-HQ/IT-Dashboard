@@ -4,9 +4,9 @@
 
 **Das Dashboard für deine eigene IT-Abteilung.** Acht KI-Agenten kümmern sich um deinen Computer, dein Netz und deine Geräte. Das Dashboard zeigt, was sie tun, was es kostet und was auf dich wartet. Über alles Heikle entscheidest du selbst.
 
-[![Rundgang in 85 Sekunden](docs/images/video.jpg)](docs/video/it-dashboard.mp4)
+![Ein Rundgang durch das Dashboard: Chat, Ablauf, Antrag, Geräte, Vorhaben, Kosten, Team, Claude, Einstellungen und Installer](docs/images/tour.webp)
 
-▶ [Rundgang ansehen](docs/video/it-dashboard.mp4), 85 Sekunden, auf Englisch, ohne Ton, mit erfundenen Daten
+**[Website mit dem ganzen Video](https://it-dashboard-hq.github.io/IT-Dashboard/de/)** (85 Sekunden, auf Englisch, ohne Ton). Alle gezeigten Daten sind erfunden.
 
 Das IT-Dashboard läuft auf deinem eigenen Computer und baut auf [Hermes Agent](https://github.com/NousResearch/hermes-agent) auf.
 

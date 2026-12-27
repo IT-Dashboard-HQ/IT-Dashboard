@@ -4,9 +4,9 @@
 
 **The dashboard for your own IT department.** Eight AI agents look after your computer, your network and your devices. The dashboard shows what they do, what it costs and what waits for you. Every sensitive decision stays yours.
 
-[![Watch the tour in 85 seconds](docs/images/video.jpg)](docs/video/it-dashboard.mp4)
+![A tour of the dashboard: chat, timeline, request, devices, projects, costs, team, Claude, settings and installer](docs/images/tour.webp)
 
-▶ [Watch the tour](docs/video/it-dashboard.mp4), 85 seconds, no sound, made-up data
+**[Website with the full video](https://it-dashboard-hq.github.io/IT-Dashboard/)** (85 seconds, no sound). All data shown is made up.
 
 IT-Dashboard runs on your own computer and builds on [Hermes Agent](https://github.com/NousResearch/hermes-agent).
 
