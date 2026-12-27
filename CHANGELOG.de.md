@@ -4,7 +4,10 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 
 ## [Unveröffentlicht]
 
-_Noch nichts._
+### Neu
+- Update mit einem Klick: Das Dashboard meldet sich, wenn es eine neue Version gibt, zeigt, was neu ist, sichert alles, aktualisiert und startet neu. Startet die neue Version nicht, kommt die alte von selbst zurück
+- Nach einem Update bekommen Agenten mit den mitgelieferten Anweisungen die neuen. Anweisungen, die du selbst geändert hast, bleiben
+- Unter „Ansicht“: deine Version, nach einer neuen suchen und ein Schalter für den täglichen Blick zu GitHub
 
 ## [1.0.0] - 2026-12-27
 

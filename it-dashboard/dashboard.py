@@ -58,6 +58,8 @@ import auto_approved as durchgewinkt  # noqa: E402
 import names as namen  # noqa: E402
 import language as sprache  # noqa: E402
 import encryption as tls  # noqa: E402
+import team  # noqa: E402
+import update  # noqa: E402
 
 def standardgateway():
     """Adresse des Routers aus der Routentabelle dieses Computers. Fragt nichts im Netz, None: nicht gefunden."""
@@ -105,6 +107,7 @@ STANDARD = {
     "entfernt": [],         # vom Nutzer entfernte feste Geräte
     "systeme": None,      # None: standardgeraete(), beim Start ermittelt
     "sicherung": "",      # Ordner mit Sicherungen, je Sicherung ein Unterordner JJJJ-MM-TT. Leer: wird nicht angezeigt
+    "update_suche": True,  # einmal am Tag bei GitHub nach einer neuen Version sehen
     "telegram_thema": 0,  # Nummer des Telegram-Themas für Entscheidungen. 0: der Hauptchat mit dem Bot
 }
 
@@ -2591,13 +2594,119 @@ class Genehmigungen:
 AUTOSTART = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
-def sprache_setzen(sprache):
+def einstellung_setzen(name, wert):
     datei = HIER / "settings.json"
     try:
         inhalt = json.loads(datei.read_text(encoding="utf-8"))
     except FileNotFoundError:
         inhalt = {}
-    json_schreiben(datei, {**inhalt, "sprache": sprache})
+    json_schreiben(datei, {**inhalt, name: wert})
+
+
+def sprache_setzen(sprache):
+    einstellung_setzen("sprache", sprache)
+
+
+class Aktualisierung:
+    """Sieht nach, ob es auf GitHub eine neue Version gibt, und spielt sie auf Klick ein. Von selbst wird nie etwas geladen oder geändert.
+    Übertragen wird dabei nichts, GitHub sieht nur die Internetadresse dieses Anschlusses, wie bei jedem Aufruf der Seite."""
+    TAG = 86400
+
+    def __init__(self):
+        self.da, self.neues, self.geprueft, self.anweisungen, self.schloss = None, None, 0, None, threading.Lock()
+
+    def starten(self):
+        threading.Thread(target=self.lauf, daemon=True).start()
+
+    def lauf(self):
+        time.sleep(20)
+        self.nach_update()
+        while True:
+            if einstellung("update_suche") is not False and time.time() - self.geprueft > self.TAG:
+                self.suchen()
+            time.sleep(600)
+
+    def nach_update(self):
+        """Bringt die Anweisungen der Agenten auf den Stand dieser Version, einmal je Update."""
+        try:
+            ablagen = sorted((HIER / "backup").glob("update-*"))
+            if not ablagen or json.loads((ablagen[-1] / "sicherung.json").read_text(encoding="utf-8"))["neu"] != VERSION:
+                return
+            fertig = ablagen[-1] / "anweisungen.json"
+            aus = json.loads(fertig.read_text(encoding="utf-8")) if fertig.exists() else team.erneuern(ablagen[-1])
+            self.anweisungen = {"id": ablagen[-1].name, "erneuert": [a["id"] for a in aus["erneuert"]], "eigene": aus["eigene"]}
+        except (OSError, ValueError, KeyError, TypeError) as fehler:
+            print("Instructions after the update:", fehler)
+
+    def suchen(self, _=None):
+        with self.schloss:
+            self.geprueft = time.time()
+            try:
+                gefunden = update.neueste()
+            except update.Fehler as fehler:
+                print("Update check:", fehler)
+                return {"fehler": "GitHub is not answering right now. Try again later."}
+            self.da, self.neues = (gefunden if update.zahl(gefunden["version"]) > update.zahl(VERSION) else None), None
+            return {"fehler": None, "version": self.da and self.da["version"]}
+
+    def stand(self):
+        letztes = update.json_lesen(HIER / update.STATUS, None)
+        if not isinstance(letztes, dict) or time.time() - letztes.get("zeit", 0) > 7 * self.TAG or letztes.get("stand") not in ("gut", "zurueck", "schlimm"):
+            letztes = None
+        return {"da": self.da and self.da["version"], "suche": einstellung("update_suche") is not False, "ergebnis": letztes, "anweisungen": self.anweisungen}
+
+    def einzelheiten(self, _=None):
+        da = self.da
+        if not da:
+            return {"version": None}
+        if self.neues is None:
+            try:
+                self.neues = update.neues(da["version"], VERSION, "de" if SPRACHE == "de-" + "DE" else "en")
+            except update.Fehler as fehler:
+                print("Changelog:", fehler)
+        return {"version": da["version"], "ist": VERSION, "groesse": da["groesse"], "neues": self.neues or [], "eigene": [n.split("/", 1)[1] for n in update.eigene()]}
+
+    def setzen(self, d):
+        if not isinstance(d.get("an"), bool):
+            return {"fehler": "Request not understood"}
+        try:
+            einstellung_setzen("update_suche", d["an"])
+        except (OSError, ValueError, TypeError) as fehler:
+            return {"fehler": f"settings.json could not be changed: {fehler}"}
+        if not d["an"]:
+            self.da = None
+        return {"fehler": None}
+
+    def einspielen(self, d, besetzt):
+        """Lädt, prüft und übergibt an update.py. Das sichert, tauscht aus, startet neu und holt bei Problemen die alte Version zurück."""
+        if besetzt:
+            return {"fehler": "Your message to the Head of IT is still running. Wait until the answer is there."}
+        if not self.schloss.acquire(blocking=False):
+            return {"fehler": "This is already running."}
+        try:
+            da = self.da
+            if not da or d.get("version") != da["version"]:
+                return {"fehler": "Request not understood"}
+            try:
+                datei = update.laden(da)
+            except (update.Fehler, OSError) as fehler:
+                print("Update:", fehler)
+                return {"fehler": "The download did not work or the file is not in order. Nothing was changed."}
+            update.melden(True, "laeuft", von=VERSION, nach=da["version"])
+            with (HIER / "dashboard.log").open("ab") as aus:
+                p = subprocess.Popen([mit_konsole(), "-I", "-X", "utf8", str(HIER / "update.py"), str(datei), "--yes", "--from-dashboard"], cwd=str(HIER), stdin=subprocess.DEVNULL, stdout=aus, stderr=aus,
+                                     creationflags=UNSICHTBAR, close_fds=True)
+            threading.Thread(target=self.platz_machen, args=(p,), daemon=True).start()
+            return {"fehler": None}
+        finally:
+            self.schloss.release()
+
+    def platz_machen(self, p):
+        """Sobald die neuen Dateien liegen, beendet sich diese Instanz. Bricht update.py vorher ab, läuft sie weiter."""
+        while p.poll() is None:
+            if (update.json_lesen(HIER / update.STATUS, None) or {}).get("stand") == "startet":
+                os._exit(0)
+            time.sleep(.3)
 
 
 def neustart():
@@ -2777,6 +2886,7 @@ class Dashboard:
         self.gespraech = Gespraech(self)
         self.entscheidungen = Entscheidungen(self)
         self.briefkasten = Briefkasten(self)
+        self.aktualisierung = Aktualisierung()
         self.genehmigungen = Genehmigungen(self)
         self.nachreichen = Nachreichen(self)
         self.bericht_schloss = threading.Lock()
@@ -2813,6 +2923,7 @@ class Dashboard:
             fern.token_anlegen()
         except OSError as fehler:  # ohne Schlüssel bleiben beide Wege zu
             print("Telegram key:", fehler)
+        self.aktualisierung.starten()
         self.rechner.start()
         self.wache.start()
         self.auftraege.start()
@@ -2835,15 +2946,18 @@ class Dashboard:
         return {"fehler": None}
 
     def beenden(self, d):
-        if self.gespraech.lauf and self.gespraech.lauf["status"] == "laeuft" or self.gespraech.warten:
+        if self.besetzt():
             return {"fehler": "Your message to the Head of IT is still running. Wait until the answer is there."}
         threading.Timer(0.6, lambda: os._exit(0)).start()
         return {"fehler": None}
 
+    def besetzt(self):
+        return bool(self.gespraech.lauf and self.gespraech.lauf["status"] == "laeuft" or self.gespraech.warten)
+
     def sprache(self, d):
         if d.get("sprache") not in ("en", "de"):
             return {"fehler": "Request not understood"}
-        if self.gespraech.lauf and self.gespraech.lauf["status"] == "laeuft" or self.gespraech.warten:
+        if self.besetzt():
             return {"fehler": "Your message to the Head of IT is still running. Wait until the answer is there."}
         try:
             with self.schloss:
@@ -2907,7 +3021,7 @@ class Dashboard:
             "aenderungen": [{k: v for k, v in c.items() if k not in ("alles", "klartext")} for c in self.entscheidungen.anheften(aenderungen())], "offen": self.auftraege.anheften(offene_punkte(), post),
             "kosten": self.agenten.kasse.stand(), "sammlung": self.sammlung(agenten),
             "zugang": {"autostart": self.autostart, "genehmigen": bool(self.genehmigungen.bereit), "telegram": fern.lage()},
-            "briefe": self.briefkasten.stand(), "kennenlernen": kennenlernen_offen(),
+            "briefe": self.briefkasten.stand(), "kennenlernen": kennenlernen_offen(), "update": self.aktualisierung.stand(),
         }
 
     def sammlung(self, agenten):
@@ -3542,7 +3656,7 @@ def handler(dashboard, port):
             seite = {"/api/ablauf": dashboard.ablauf, "/api/ki": dashboard.ki, "/api/technik": dashboard.technik,
                      "/api/protokoll": dashboard.protokoll, "/api/lage": dashboard.lage, "/api/chat": dashboard.chat, "/api/chat/lauf": dashboard.gespraech.stand, "/api/erlaubnisse": dashboard.genehmigungen.erlaubnisse,
                      "/api/vorhaben": dashboard.vorhaben, "/api/firma": dashboard.firma, "/api/erfolge": dashboard.erfolge.stand, "/api/woche": dashboard.woche, "/api/lied": lambda f: funk_lied(f.get("sender")), "/api/sender-suche": lambda f: funk_suche(f.get("q")),
-                     "/api/sender": lambda _: {"sender": dashboard.werte["sender"]}}.get(pfad)
+                     "/api/update": dashboard.aktualisierung.einzelheiten, "/api/sender": lambda _: {"sender": dashboard.werte["sender"]}}.get(pfad)
             if seite:
                 try:
                     frage = {k: v[0] for k, v in urllib.parse.parse_qs(self.path.partition("?")[2]).items()}
@@ -3634,8 +3748,9 @@ def handler(dashboard, port):
                 "/api/smart-freigaben": smart_freigaben,
                 "/api/anfrage": dashboard.genehmigungen.lesen, "/api/genehmigen": lambda d: dashboard.genehmigungen.antworten(d, self.client_address[0]), "/api/erlaubnis-weg": dashboard.genehmigungen.erlaubnis_weg,
                 "/api/autostart": dashboard.autostart_setzen, "/api/beenden": dashboard.beenden, "/api/sprache": dashboard.sprache,
+                "/api/update": lambda d: dashboard.aktualisierung.einspielen(d, dashboard.besetzt()), "/api/update-suchen": dashboard.aktualisierung.suchen, "/api/update-suche": dashboard.aktualisierung.setzen,
             }.get(self.path)
-            if self.path in ("/api/autostart", "/api/beenden", "/api/sprache") and not self.am_pc():
+            if self.path in ("/api/autostart", "/api/beenden", "/api/sprache", "/api/update") and not self.am_pc():
                 return self.antwort(403, '{"fehler":"This works only on the PC the dashboard runs on."}'.encode(), "application/json; charset=utf-8")
             try:
                 daten = json.loads(self.koerper) if self.koerper else None

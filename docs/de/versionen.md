@@ -14,11 +14,19 @@ Was neu ist, steht im [Changelog](../../CHANGELOG.de.md).
 
 ## Neue Version holen
 
+**Ab Version 1.1.0:** Das Dashboard meldet sich, wenn es eine neue Version gibt. Klick auf **Ansehen**, dann auf **Jetzt aktualisieren**. Nach etwa einer Minute lädt die Seite von selbst neu. Das geht an dem PC, auf dem das Dashboard läuft.
+
+**Von Version 1.0.0 aus, oder wenn du es lieber von Hand machst:**
+
 1. Unter **Releases** nachsehen und die ZIP-Datei herunterladen. Lass sie in **Downloads** liegen.
-2. Öffne die ZIP-Datei und doppelklick auf `Install.cmd`, genau wie beim ersten Mal.
+2. Öffne die ZIP-Datei und doppelklick auf `Install.cmd`, genau wie beim ersten Mal. Es erkennt deine Einrichtung und tauscht nur das Programm aus.
 3. Im Browser `Strg + F5` drücken.
 
-Das Programm prüft die Datei zuerst und sichert alles, was es ersetzt. Einstellungen, Zugang, Berichte und Team bleiben, wie sie sind. Startet die neue Version nicht, kommt die alte von selbst zurück.
+Auf beiden Wegen wird die Datei zuerst geprüft und alles gesichert, was ersetzt wird. Einstellungen, Zugang, Geräte, Berichte, Chats und Team bleiben, wie sie sind. Startet die neue Version nicht, kommt die alte von selbst zurück.
+
+**Anweisungen der Agenten:** Wer noch die mitgelieferten Anweisungen hat, bekommt die neuen, mit Sicherung. Hast du oder dein Team sie geändert, bleiben sie, und das Dashboard nennt diese Agenten.
+
+**Nach neuen Versionen sehen:** Einmal am Tag fragt das Dashboard bei GitHub nach der neuesten Versionsnummer. Über dich wird nichts gesendet, GitHub sieht nur deine Internetadresse, wie bei jeder Webseite. Ohne deinen Klick wird nichts geladen oder geändert. Abschalten kannst du es unter **Ansicht**, **Täglich nach Updates sehen**.
 
 **Zurück zur alten Version:** `"Update dashboard.cmd" --undo` in der Eingabeaufforderung ausführen.
 

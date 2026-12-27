@@ -6,6 +6,7 @@ approval-code.json
 approval-token
 certificate/
 settings.json
+update-status.json
 dashboard.log
 dashboard.old.log
 history.json

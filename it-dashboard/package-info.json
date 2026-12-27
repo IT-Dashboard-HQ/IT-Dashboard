@@ -1,6 +1,8 @@
 {
  "version": "1.0.0",
- "hinweise": {},
+ "hinweise": {
+  "1.1.0": "Only if the user has to do something. In German: ### Vor dem Update"
+ },
  "dateien": {
   "Install.cmd": "75c41c7fd913aa39d53ab59de640b63552903e388fdbad8b8ebba476755eebfc",
   "it-dashboard/Create team.cmd": "93744e7e36d019ef552dca149ff986ecf0798a2314ed2967ec8cb8e00f23c792",
@@ -11,10 +13,10 @@
   "it-dashboard/achievements.py": "92ffd0535ede33385f40921687884a618fa7516820472eb5cdc813de2659dbd8",
   "it-dashboard/auto_approved.py": "378b8dee6b378dfca35b6229b5359da2f2def164eca32c9fd3e0c429c3039423",
   "it-dashboard/command_check.py": "080182b369e9b44a129cf2005847a5a8b646884800b7781cce8edb50a462d7ec",
-  "it-dashboard/dashboard.css": "0198dae6e701084ed6378883d8fddeaed21fbc2dcc971f33538e937103865a9e",
-  "it-dashboard/dashboard.de.js": "b42d0439961b2af3be085bdcf7dc82a8785756be036529a88b9c4991b7b3c8cd",
-  "it-dashboard/dashboard.js": "4f9ea5d543e6e86732f244bbde7d5c5aa38198e2a5d6a5ed77d7a4c852aaba33",
-  "it-dashboard/dashboard.py": "9f04bee59abad11ef8df1b69fb4763c71f48900c42c82237d96bfac0a0b71111",
+  "it-dashboard/dashboard.css": "b4848c879984956d3e7e7808d3e3169270e665136b9020b7ec96d872064eaeb6",
+  "it-dashboard/dashboard.de.js": "04418594937516afc4af2787045eb6ccb9f7fb1a420aee66a34968aeed96f5c3",
+  "it-dashboard/dashboard.js": "9a15c7d263e6a9a3626d9f0a21bbb0ab5fa212509f426326cc57cf91bbf80efb",
+  "it-dashboard/dashboard.py": "47e114237ef19e724e0238fe3af40472272653f7e7d3ec5e1496c899160252e8",
   "it-dashboard/encryption.py": "8936bdd442e2bfdb4d18103d3bf81ea15cd2e6c8febe5a87e0079a9eceb7da9f",
   "it-dashboard/font/Saira-LICENSE.txt": "15698e92b26e825870a67c019d40fad6ba526931cf02fc1e7d050814203f498c",
   "it-dashboard/font/saira.woff2": "d5f1ee1ce85a2f6611d76bcd98738132f4706b099dc167f02c2093a1ec5eb975",
@@ -24,7 +26,7 @@
   "it-dashboard/install.py": "c6bc1d2f3f6efe649d7030f0a199688560bc04ff3f16fa909f464c14638be6ed",
   "it-dashboard/language.py": "b350d0012d3a28364809297721f9e70b04b90e8e3e8d00421e046c6e395e81ab",
   "it-dashboard/languages/change-log.json": "a143e0940eb1e43fee56e5a2b9ed9ed40fc9237819a5486ca0c1453937975cad",
-  "it-dashboard/languages/de.json": "5b0f7baea04dc69eb1e4118dfff9d4d398c74f8d63eaf55a7808511bac97efe6",
+  "it-dashboard/languages/de.json": "3508530cad53b756c8815a766efc41f62d551c3b38f3b543ddef35e5594a92ad",
   "it-dashboard/login.py": "ecc3988300a84fcaeae507750e732ed3464892203406b80aef35c7805c235548",
   "it-dashboard/names.py": "b617fa4e44581f4feceb5fc2b129c77f558cc3be8c06cc6b314f949aa2dd8b42",
   "it-dashboard/qr.py": "d1d43d4a24bc722443df86df76c047e07a96d5f36dc14094cea32b6b6bbcb4c1",
@@ -32,7 +34,7 @@
   "it-dashboard/report.py": "9848ab0ee2d811e49f2897d56008e1b4297057d30f86124c2254a35d5b9ecb4e",
   "it-dashboard/sound_level.py": "9b8d9b8a22e4b2a47623441f48675d2c07f4e14e46624674c018c743fe01848b",
   "it-dashboard/stage.py": "6b469ca0a44d23c538b23a0e9065b16d17a59ad2a9f0a0b6c2c71bd2bb2d6532",
-  "it-dashboard/team.py": "eef0f5e956fb036f008b76bbf1a6c682e44f770decc3ce547ffafa305e9f2969",
+  "it-dashboard/team.py": "e0b9e999f6129d8afb77a1f8c3cbf5aaec06cb881d488cf44458609198961e7f",
   "it-dashboard/templates/de/agent.md": "fe7ad260246bc4e6cf8be2cbdc16352937f948278728753cbbe1aee66d74aedf",
   "it-dashboard/templates/de/changes.md": "8b2d4617e88988192bf6c94d4b5753c21747c2ea963ca780b6c68dde4aaf7aa4",
   "it-dashboard/templates/de/decisions.md": "dbfb5b05f98fb2875198a8dd88067934b216dd22d2f7779615dd334dd038e3e4",
@@ -53,7 +55,7 @@
   "it-dashboard/templates/en/open-items.md": "ff21520f0076b354cfe8d8b3cec4397af9807103bef534415a5f372615384950",
   "it-dashboard/templates/en/projects.md": "ee850ef40d24869b880e321f1c4b1fc1459df75dccae09606a1931465d83ae9a",
   "it-dashboard/templates/en/roles.json": "285965c0bd360197ae52f848cc06f03ca4a5bd68073e515f68d592ca20e52908",
-  "it-dashboard/update.py": "a24c931405fd0bb8649913090ce61c5cb703f7b8e38f39263ce3b09bf64ccab2",
+  "it-dashboard/update.py": "008921b2067f8eb40050dd010c65f41dd4305c3564acf94bb85442e79d040a7d",
   "plugins/telegram-decisions/__init__.py": "ed01d7333d1d447b00728aeae60f8a6b86fdeb6725e83b7f87d080161873d725",
   "plugins/telegram-decisions/decisions.py": "09899cd8a1ac77d540ecc28271b5466d06b756cbcf9db46fea27cf740fe3c383",
   "plugins/telegram-decisions/plugin.yaml": "77879166f2896f6995cae215d634e454249888c650e17b2d2a3351cbd717d1a8"

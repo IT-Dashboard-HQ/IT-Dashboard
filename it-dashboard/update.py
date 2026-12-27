@@ -2,7 +2,8 @@
 
 Geändert werden nur Dateien, die zum Programm gehören (package-info.json). Einstellungen, Zugang, Berichte und das Team bleiben.
 Vorher kommt alles, was ersetzt wird, nach backup/update-…. Startet die neue Version nicht, kommt die alte von selbst zurück.
-Aus dem Internet wird nichts geladen: Die ZIP-Datei holt der Nutzer von der Release-Seite.
+Die ZIP-Datei holt der Nutzer von der Release-Seite, oder das Dashboard auf seinen Klick (neueste, neues, laden). Geladen wird nur vom eigenen
+GitHub-Projekt, und die Prüfsumme muss zu der passen, die GitHub nennt.
 """
 import argparse
 import hashlib
@@ -13,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -21,6 +23,8 @@ HIER = Path(__file__).resolve().parent
 HERMES = Path(os.environ.get("DASHBOARD_HERMES", HIER.parent))
 ERLAUBT = ("it-dashboard/", "plugins/telegram-decisions/")
 DATEN = ("settings.json", "achievements.json", "decisions.json", "jobs.json", "plain-words.json", "costs.json", "history.json")  # Kopie zur Sicherheit, ohne Zugangsdaten
+PROJEKT = "IT-Dashboard-HQ/IT-Dashboard"
+STATUS = "update-status.json"  # wie weit ein Update ist, das aus dem Dashboard gestartet wurde
 MARKE = r"it-dashboard-(\d+\.\d+\.\d+)( \(\d+\))?\.zip"
 
 T = {
@@ -74,6 +78,91 @@ def ort(name):
     """Pfad aus dem Paket -> Datei. „dashboard“ ist der Ordner, in dem dieses Programm liegt, wie er auch heißt."""
     return HIER / name[len("it-dashboard/"):] if name.startswith("it-dashboard/") else HERMES / name
 
+
+# ---------------------------------------------------------------- Neue Version auf GitHub
+
+class NurGithub(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, kopf, neu):
+        if not erlaubte_adresse(neu):
+            raise Fehler("redirect")
+        return super().redirect_request(req, fp, code, msg, kopf, neu)
+
+
+def erlaubte_adresse(adresse):
+    a = urllib.parse.urlsplit(adresse)
+    return a.scheme == "https" and a.port in (None, 443) and (a.hostname in ("github.com", "api.github.com") or (a.hostname or "").endswith(".githubusercontent.com"))
+
+
+def hole(adresse, grenze, frist=15):
+    if not erlaubte_adresse(adresse):
+        raise Fehler("address")
+    try:
+        with urllib.request.build_opener(NurGithub).open(urllib.request.Request(adresse, headers={"User-Agent": "IT-Dashboard"}), timeout=frist) as r:
+            daten = r.read(grenze + 1)
+    except (OSError, ValueError) as f:
+        raise Fehler(f"GitHub ({f})") from f
+    if len(daten) > grenze:
+        raise Fehler("size")
+    return daten
+
+
+def neueste():
+    """Das neueste Release: Version, Adresse, Größe und Prüfsumme der ZIP-Datei. Alles muss genau so aussehen, wie wir veröffentlichen."""
+    try:
+        r = json.loads(hole(f"https://api.github.com/repos/{PROJEKT}/releases/latest", 2_000_000))
+        version = re.fullmatch(r"v(\d+\.\d+\.\d+)", r["tag_name"])[1]
+        datei = next(a for a in r["assets"] if a["name"] == f"it-dashboard-{version}.zip")
+        summe_ = re.fullmatch(r"sha256:([0-9a-f]{64})", datei["digest"])[1]
+        groesse = int(datei["size"])
+    except (ValueError, KeyError, TypeError, StopIteration) as f:
+        raise Fehler("release") from f
+    adresse = f"https://github.com/{PROJEKT}/releases/download/v{version}/it-dashboard-{version}.zip"
+    if r.get("draft") or r.get("prerelease") or datei.get("browser_download_url", "").lower() != adresse.lower() or not 0 < groesse < 100_000_000:
+        raise Fehler("release")
+    return {"version": version, "adresse": adresse, "groesse": groesse, "summe": summe_}
+
+
+def neues(version, alt, sprache="en"):
+    """Was seit der eigenen Version dazukam, aus dem Changelog dieser Version. Nur Text, die Seite zeigt ihn auch nur als Text."""
+    text = hole(f"https://raw.githubusercontent.com/{PROJEKT}/v{version}/CHANGELOG{'.de' if sprache == 'de' else ''}.md", 2_000_000).decode("utf-8", "replace")
+    glatt = lambda s: re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s).replace("**", "").replace("`", "").strip()  # noqa: E731
+    aus = []
+    for m in re.finditer(r"^## \[(\d+\.\d+\.\d+)\](?: - (\S+))?[^\n]*\n(.*?)(?=^## \[|^<!--|^\[[^\]]+\]:|\Z)", text, re.M | re.S):
+        if not zahl(alt) < zahl(m[1]) <= zahl(version):
+            continue
+        teile = [{"titel": "", "punkte": []}]
+        for z in m[3].splitlines():
+            if z.startswith("### "):
+                teile.append({"titel": glatt(z[4:]), "punkte": []})
+            elif z.strip():
+                teile[-1]["punkte"].append(glatt(re.sub(r"^\s*[-*] ", "", z)))
+        aus.append({"version": m[1], "datum": m[2] or "", "teile": [t for t in teile if t["punkte"]]})
+    return aus[:30]
+
+
+def laden(angabe):
+    """Lädt die ZIP-Datei und prüft sie, bevor sie irgendwo benutzt wird. Liefert den Pfad."""
+    daten = hole(angabe["adresse"], angabe["groesse"], 120)
+    if len(daten) != angabe["groesse"] or hashlib.sha256(daten).hexdigest() != angabe["summe"]:
+        raise Fehler("sha256")
+    datei = HIER / "backup" / "download" / f"it-dashboard-{angabe['version']}.zip"
+    ersetzen(datei, daten)
+    if paket_lesen(datei)[0]["version"] != angabe["version"]:
+        raise Fehler("version")
+    return datei
+
+
+def eigene():
+    """Programmdateien, die der Nutzer selbst geändert hat."""
+    return [n for n, s in json_lesen(HIER / "package-info.json", {}).get("dateien", {}).items() if n.startswith("it-dashboard/") and summe(ort(n)) not in (s, None)]
+
+
+def melden(an, stand, **mehr):
+    if an:
+        ersetzen(HIER / STATUS, json.dumps({"stand": stand, "zeit": time.time(), **mehr}).encode("utf-8"))
+
+
+# ---------------------------------------------------------------- Einspielen
 
 def finden():
     gefunden = {}
@@ -180,6 +269,10 @@ def zurueckholen(ablage):
         ersetzen(ort(n), (ablage / "programm" / n).read_bytes())
     for n in z["dazu"]:
         ort(n).unlink(missing_ok=True)
+    for a in json_lesen(ablage / "anweisungen.json", {}).get("erneuert", []):  # Anweisungen der Agenten, falls seither niemand etwas daran geändert hat
+        ziel = HERMES / a["ziel"]
+        if summe(ziel) == a["summe"]:
+            ersetzen(ziel, (ablage / "anweisungen" / a["kopie"]).read_bytes())
     return z
 
 
@@ -236,6 +329,7 @@ def main():
     p.add_argument("--yes", action="store_true", help="do not ask")
     p.add_argument("--undo", action="store_true", help="go back to the previous version")
     p.add_argument("--no-start", action="store_true", help="do not start the dashboard afterwards")
+    p.add_argument("--from-dashboard", action="store_true", help=argparse.SUPPRESS)  # das laufende Dashboard liest STATUS und macht dann Platz
     a = p.parse_args()
     sys.stdout.reconfigure(errors="replace")
     t = T.get(json_lesen(HIER / "settings.json", {}).get("sprache"), T["en"])
@@ -262,16 +356,18 @@ def main():
     for v, text in sorted((paket.get("hinweise") or {}).items(), key=lambda x: zahl(x[0])):
         if zahl(alt) < zahl(v) <= zahl(neu):
             print("\n" + t["vorher"].format(v), text, sep="\n")
-    eigene = [n for n, s in json_lesen(HIER / "package-info.json", {}).get("dateien", {}).items() if n.startswith("it-dashboard/") and summe(ort(n)) not in (s, None)]
-    if eigene:
-        print("\n" + t["eigene"], *(f"  {n}" for n in eigene), sep="\n")
+    if meine := eigene():
+        print("\n" + t["eigene"], *(f"  {n}" for n in meine), sep="\n")
     print("\n" + t["bleibt"])
     if not gefragt("\n" + t["frage"], t, a.yes):
         print(t["abbruch"])
         return 1
+    seite, ist = a.from_dashboard, {"von": alt, "nach": neu}
+    melden(seite, "laeuft", **ist)
     try:
         ablage = einspielen(paket, inhalt, alt)
     except OSError as f:
+        melden(seite, "zurueck", **ist)
         print(t["zurueckgerollt"].format(f, alt))
         return 1
     if (HERMES / "plugins/telegram-decisions").is_dir():
@@ -280,15 +376,22 @@ def main():
         print(t["gut_ohne"].format(neu), t["sicherung"].format(ablage), sep="\n")
         return 0
     print(t["startet"])
-    if starten(neu):
+    if seite:
+        ist["plugin"] = any(n.startswith("plugins/") and summe(ort(n)) != summe(ablage / "programm" / n) for n in inhalt if ort(n).is_file())
+        melden(seite, "startet", **ist)
+        time.sleep(2)
+    if starten(neu, 120 if seite else 60):
+        melden(seite, "gut", **ist)
         print(t["gut"].format(neu), t["sicherung"].format(ablage), sep="\n")
         return 0
     try:
         zurueckholen(ablage)
     except (OSError, Fehler):
+        melden(seite, "schlimm", **ist)
         print(t["schlimm"].format(ablage))
         return 2
     ablage.rename(ablage.with_name("fehlgeschlagen-" + ablage.name))
+    melden(seite, "zurueck", **ist)
     starten(alt, 30)
     print(t["zurueckgerollt"].format(t["kein_start"], alt))
     return 1

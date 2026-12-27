@@ -6,6 +6,7 @@ Haupt-Agent (default). Seine Dateien werden vorher gesichert, zurück geht es mi
 Hermes selbst wird nur über sein eigenes Programm bedient (profile create, config get/set). Texte: templates/<Sprache>.
 """
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -178,8 +179,8 @@ def einstellen(kennung):
 
 # ---------------------------------------------------------------- Texte
 
-def vorlage(sprache, name):
-    return (HIER / "templates" / sprache / name).read_text(encoding="utf-8")
+def vorlage(sprache, name, ordner=None):
+    return ((ordner or HIER / "templates") / sprache / name).read_text(encoding="utf-8")
 
 
 def fuellen(text, **mehr):
@@ -188,13 +189,39 @@ def fuellen(text, **mehr):
     return text
 
 
-def seele(sprache, kennung, rolle, ohne_dateien=False):
+def seele(sprache, kennung, rolle, ohne_dateien=False, ordner=None):
     if kennung == "default":
-        return fuellen(vorlage(sprache, "head.md").replace("{GESPRAECH}", vorlage(sprache, "first-talk.md").strip()))
-    text = vorlage(sprache, "agent.md")
+        return fuellen(vorlage(sprache, "head.md", ordner).replace("{GESPRAECH}", vorlage(sprache, "first-talk.md", ordner).strip()))
+    text = vorlage(sprache, "agent.md", ordner)
     if ohne_dateien:
         text = text.replace(*OHNE_DATEIEN[sprache])
     return fuellen(text.replace("{AUFGABE}", rolle["aufgabe"]).replace("{REGELN}", rolle["regeln"]).replace("{TITEL}", rolle["titel"]).replace("{NAME}", kennung))
+
+
+def erneuern(ablage):
+    """Nach einem Update: Wer noch genau die mitgelieferten Anweisungen hat, bekommt die neuen. Wer eigene hat, behält sie.
+    ablage ist die Sicherung des Updates, dort liegen die alten Vorlagen und danach auch die alten Anweisungen."""
+    alt, glatt, aus = ablage / "programm/it-dashboard/templates", lambda s: "\n".join(z.rstrip() for z in s.strip().splitlines()), {"erneuert": [], "eigene": []}
+    rollen = {(s, o): json.loads(vorlage(s, "roles.json", o)) for s in T for o in (alt, None)}
+    for k in ORDNUNG:
+        ziel = heim(k) / "SOUL.md"
+        ist, paare = glatt(lesen(ziel)), []
+        for s in T:
+            for ohne in (False, True) if k != "default" else (False,):
+                paare.append((glatt(seele(s, k, rollen[s, alt][k], ohne, alt)), seele(s, k, rollen[s, None][k], ohne)))
+        if not ist or all(a == glatt(n) for a, n in paare):
+            continue
+        neu = next((n for a, n in paare if a == ist), None)
+        if neu is None:
+            if ("message_agent" in ist or k != "default") and not any(glatt(n) == ist for _, n in paare):
+                aus["eigene"].append(k)
+        elif glatt(neu) != ist:
+            (ablage / "anweisungen").mkdir(exist_ok=True)
+            shutil.copy2(ziel, ablage / "anweisungen" / f"{k}.md")
+            schreiben(ziel, neu)
+            aus["erneuert"].append({"id": k, "ziel": ziel.relative_to(HERMES).as_posix(), "kopie": f"{k}.md", "summe": hashlib.sha256(ziel.read_bytes()).hexdigest()})
+    schreiben(ablage / "anweisungen.json", json.dumps(aus, indent=1))
+    return aus
 
 
 def ausweis(kennung, rolle):

@@ -16,11 +16,19 @@ See the [changelog](../CHANGELOG.md) for what is new.
 
 ## Getting a new version
 
+**From version 1.1.0:** The dashboard tells you when there is a new version. Click **See what is new**, then **Update now**. After about a minute the page reloads by itself. This works on the PC the dashboard runs on.
+
+**From version 1.0.0, or if you prefer to do it by hand:**
+
 1. Look under **Releases** and download the ZIP file. Leave it in **Downloads**.
-2. Open the ZIP file and double-click `Install.cmd`, just like the first time.
+2. Open the ZIP file and double-click `Install.cmd`, just like the first time. It recognises your installation and only replaces the program.
 3. In the browser, press `Ctrl + F5`.
 
-The program checks the file first and backs up everything it replaces. Your settings, login, reports and team stay as they are. If the new version does not start, the old one comes back by itself.
+Either way the file is checked first and everything that is replaced is backed up. Your settings, login, devices, reports, chats and team stay as they are. If the new version does not start, the old one comes back by itself.
+
+**Instructions of the agents:** Agents that still have the instructions they came with get the new ones, with a backup. If you or your team changed them, they stay as they are, and the dashboard names those agents.
+
+**Looking for new versions:** Once a day the dashboard asks GitHub for the newest version number. Nothing about you is sent, GitHub only sees your internet address, as with any web page. Nothing is downloaded or changed without your click. You can switch it off under **View**, **Look for new versions daily**.
 
 **Back to the old version:** run `"Update dashboard.cmd" --undo` in a command prompt.
 
