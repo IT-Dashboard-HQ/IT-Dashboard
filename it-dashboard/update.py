@@ -3,7 +3,8 @@
 Geändert werden nur Dateien, die zum Programm gehören (package-info.json). Einstellungen, Zugang, Berichte und das Team bleiben.
 Vorher kommt alles, was ersetzt wird, nach backup/update-…. Startet die neue Version nicht, kommt die alte von selbst zurück.
 Die ZIP-Datei holt der Nutzer von der Release-Seite, oder das Dashboard auf seinen Klick (neueste, neues, laden). Geladen wird nur vom eigenen
-GitHub-Projekt, und die Prüfsumme muss zu der passen, die GitHub nennt.
+GitHub-Projekt, und die Prüfsumme muss zu der passen, die GitHub nennt. Außerdem muss sie vom Projekt unterschrieben sein (signature.py), egal
+woher sie kommt: Wer nur in das GitHub-Konto gelangt, kann damit kein Dashboard ändern.
 """
 import argparse
 import hashlib
@@ -20,6 +21,9 @@ import zipfile
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
+sys.path.insert(0, str(HIER))
+import signature  # noqa: E402
+
 HERMES = Path(os.environ.get("DASHBOARD_HERMES", HIER.parent))
 ERLAUBT = ("it-dashboard/", "plugins/telegram-decisions/")
 DATEN = ("settings.json", "achievements.json", "decisions.json", "jobs.json", "plain-words.json", "costs.json", "history.json")  # Kopie zur Sicherheit, ohne Zugangsdaten
@@ -30,7 +34,7 @@ MARKE = r"it-dashboard-(\d+\.\d+\.\d+)( \(\d+\))?\.zip"
 T = {
     "en": {
         "titel": "IT-Dashboard: update", "keine": "No newer ZIP file found. Download \"it-dashboard-….zip\" from the release page.\nIt is looked for in Downloads and in the folder {}.\nYou can also drag the file onto \"Update dashboard.cmd\".",
-        "kaputt": "This file is not a valid dashboard package: {}\nNothing was changed. Download it again from the release page.", "von": "{} -> {}", "aelter": "This version is older than yours. To go back, use --undo.", "gleich": "This version is already installed. Its files will be renewed.",
+        "kaputt": "This file is not a valid dashboard package: {}\nNothing was changed. Download it again from the release page.", "unecht": "This file is not signed by the project: {}\nNothing was changed. Only use files from https://github.com/IT-Dashboard-HQ/IT-Dashboard/releases\nIf it came from there, please report it and wait.", "von": "{} -> {}", "aelter": "This version is older than yours. To go back, use --undo.", "gleich": "This version is already installed. Its files will be renewed.",
         "vorher": "Before you update ({}):", "eigene": "You changed these files yourself. They will be replaced, your copies are kept in the backup:", "bleibt": "Your settings, login, reports and team stay as they are. The dashboard restarts, so nobody in the team should be working right now.",
         "frage": "Update now? [y/n] ", "ja": ("y", "yes"), "abbruch": "Nothing was changed.", "gut": "Version {} is running. Press Ctrl + F5 in the browser.", "gut_ohne": "Version {} is installed. Quit the dashboard and start it again.", "plugin": "If you decide in Telegram: restart Hermes too.",
         "zurueckgerollt": "That did not work: {}\nYour previous version {} is back.", "startet": "Starting ...", "kein_start": "the new version did not start",
@@ -38,7 +42,7 @@ T = {
     },
     "de": {
         "titel": "IT-Dashboard: aktualisieren", "keine": "Keine neuere ZIP-Datei gefunden. Lade „it-dashboard-….zip“ von der Release-Seite herunter.\nGesucht wird in Downloads und im Ordner {}.\nDu kannst die Datei auch auf „Update dashboard.cmd“ ziehen.",
-        "kaputt": "Diese Datei ist kein gültiges Paket: {}\nEs wurde nichts geändert. Lade sie noch einmal von der Release-Seite herunter.", "von": "{} -> {}", "aelter": "Diese Version ist älter als deine. Zurück geht es mit --undo.", "gleich": "Diese Version ist schon installiert. Ihre Dateien werden erneuert.",
+        "kaputt": "Diese Datei ist kein gültiges Paket: {}\nEs wurde nichts geändert. Lade sie noch einmal von der Release-Seite herunter.", "unecht": "Diese Datei ist nicht vom Projekt unterschrieben: {}\nEs wurde nichts geändert. Nimm nur Dateien von https://github.com/IT-Dashboard-HQ/IT-Dashboard/releases\nKommt sie von dort, melde das bitte und warte.", "von": "{} -> {}", "aelter": "Diese Version ist älter als deine. Zurück geht es mit --undo.", "gleich": "Diese Version ist schon installiert. Ihre Dateien werden erneuert.",
         "vorher": "Vor dem Update ({}):", "eigene": "Diese Dateien hast du selbst geändert. Sie werden ersetzt, deine Fassung liegt danach in der Sicherung:", "bleibt": "Einstellungen, Zugang, Berichte und Team bleiben, wie sie sind. Das Dashboard startet neu, deshalb sollte im Team gerade niemand arbeiten.",
         "frage": "Jetzt aktualisieren? [j/n] ", "ja": ("j", "ja", "y", "yes"), "abbruch": "Es wurde nichts geändert.", "gut": "Version {} läuft. Drück im Browser Strg + F5.", "gut_ohne": "Version {} ist installiert. Beende das Dashboard und starte es neu.", "plugin": "Falls du in Telegram entscheidest: Starte auch Hermes neu.",
         "zurueckgerollt": "Das hat nicht geklappt: {}\nDeine bisherige Version {} ist wieder da.", "startet": "Starte ...", "kein_start": "die neue Version ist nicht gestartet",
@@ -49,6 +53,10 @@ T = {
 
 class Fehler(Exception):
     pass
+
+
+class Unecht(Fehler):
+    """Die Datei ist nicht vom Projekt unterschrieben."""
 
 
 def json_lesen(datei, sonst):
@@ -184,13 +192,16 @@ def paket_lesen(datei):
         with zipfile.ZipFile(datei) as z:
             if sum(i.file_size for i in z.infolist()) > 200_000_000:
                 raise Fehler("size")
-            inhalt = {i.filename: z.read(i) for i in z.infolist() if not i.is_dir()}
+            inhalt, kommentar = {i.filename: z.read(i) for i in z.infolist() if not i.is_dir()}, z.comment
     except (OSError, zipfile.BadZipFile, RuntimeError, EOFError) as f:
         raise Fehler(f"ZIP ({f})") from f
     try:
-        paket = json.loads(inhalt.pop("it-dashboard/package-info.json"))
+        angaben = inhalt.pop("it-dashboard/package-info.json")
+        paket = json.loads(angaben)
     except (KeyError, ValueError) as f:
         raise Fehler("package-info.json") from f
+    if not signature.echt(angaben, kommentar):
+        raise Unecht("signature")
     return paket, pruefen(paket, inhalt)
 
 
@@ -343,6 +354,9 @@ def main():
         return 1
     try:
         paket, inhalt = paket_lesen(datei)
+    except Unecht:
+        print(t["unecht"].format(datei))
+        return 1
     except Fehler as f:
         print(t["kaputt"].format(f))
         return 1

@@ -4,6 +4,7 @@ import hashlib, io, json, os, re, shutil, socket, subprocess, sys, tempfile, tim
 from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]; sys.path[:0] = [str(REPO / "tools"), str(REPO / "it-dashboard")]; sys.dont_write_bytecode = True
 import release, team, update
+update.signature.SCHLUESSEL = (release.sign.oeffentlich(release.PROBE).hex(),)  # Testpakete, siehe tools/release.py
 n = [0, 0]
 def ok(was, gut, dazu=""): n[not gut] += 1; print("ok  " if gut else "FEHL", was, "" if gut else dazu)
 def fehler(f, *a):
@@ -18,6 +19,7 @@ def paket(version, aendern=None):
         p["dateien"] = {k: hashlib.sha256(v).hexdigest() for k, v in alle.items() if k != "it-dashboard/package-info.json"}; alle["it-dashboard/package-info.json"] = json.dumps(p).encode()
         with zipfile.ZipFile(z, "w") as q:
             for k, v in alle.items(): q.writestr(k, v)
+        release.sign.siegeln(z, release.PROBE)
     return z.read_bytes()
 P = update.PROJEKT
 def github(version, daten, **mehr):

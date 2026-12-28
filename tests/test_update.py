@@ -33,7 +33,7 @@ def bild(h):
     return {str(p.relative_to(h)): p.read_bytes() for p in h.rglob("*") if p.is_file() and "backup" not in p.parts and "__pycache__" not in p.parts}
 
 
-def umbauen(zip_alt, ziel, aendern, rechnen=True):
+def umbauen(zip_alt, ziel, aendern, rechnen=True, samen=release.PROBE):
     """Kopie eines Pakets mit Änderungen. aendern(dict Name -> Bytes)"""
     with zipfile.ZipFile(zip_alt) as z:
         d = {n: z.read(n) for n in z.namelist()}
@@ -45,6 +45,8 @@ def umbauen(zip_alt, ziel, aendern, rechnen=True):
         for n, x in d.items():
             z.writestr(n, x)
         z.writestr("it-dashboard/package-info.json", json.dumps(p))
+    if samen:
+        release.sign.siegeln(ziel, samen)
     return ziel
 
 
@@ -76,6 +78,16 @@ with tempfile.TemporaryDirectory() as o:
         ok(f"Abgelehnt: {was}", a.returncode == 1 and "not a valid" in a.stdout and bild(h) == vorher)
     (o / "kein.zip").write_bytes(b"kein zip")
     ok("Abgelehnt: keine ZIP-Datei", lauf(h, o / "kein.zip", "--yes").returncode == 1 and bild(h) == vorher)
+
+    # Die Unterschrift: Prüfsummen allein genügen nicht, die kann jeder neu ausrechnen
+    boese = lambda d: d.update({"it-dashboard/report.py": b"print('boese')\n"})  # noqa: E731
+    umbauen(neu, o / "tausch.zip", boese, samen=None)
+    with zipfile.ZipFile(neu) as z, zipfile.ZipFile(o / "tausch.zip", "a") as y:
+        y.comment = z.comment
+    for was, f in (("ohne Unterschrift", umbauen(neu, o / "ohne.zip", lambda d: None, samen=None)), ("geändert und mit fremdem Schlüssel unterschrieben", umbauen(neu, o / "fremd.zip", boese, samen=b"x" * 32)),
+                   ("geändert, mit der Unterschrift des Originals", o / "tausch.zip")):
+        a = lauf(h, f, "--yes", "--no-start")
+        ok(f"Abgelehnt: {was}", a.returncode == 1 and "not signed by the project" in a.stdout and bild(h) == vorher)
 
     os.link(neu, h / "Downloads" / neu.name)
     vorher = bild(h)

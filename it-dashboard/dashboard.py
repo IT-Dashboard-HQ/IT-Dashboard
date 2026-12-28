@@ -2777,6 +2777,9 @@ class Aktualisierung:
                 return {"fehler": "Request not understood"}
             try:
                 datei = update.laden(da)
+            except update.Unecht:
+                print("Update: signature")
+                return {"fehler": "This version is not signed by the project. Nothing was changed. Please report it on GitHub and wait."}
             except (update.Fehler, OSError) as fehler:
                 print("Update:", fehler)
                 return {"fehler": "The download did not work or the file is not in order. Nothing was changed."}
