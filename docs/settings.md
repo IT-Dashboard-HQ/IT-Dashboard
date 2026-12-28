@@ -23,6 +23,7 @@ Applies to the browser you are using.
 | Cinema mode | Only the office, leave with `Esc` |
 | Reset camera | Back to the starting view |
 | Allowed without asking | Shows what may run without a question, and lets you withdraw it. Here you can also switch on "For one hour, don't ask again", which is off at first |
+| Report a problem | Collects what helps us find a bug. You tick each item yourself |
 
 ## Program (only on this computer)
 
@@ -56,6 +57,7 @@ Applies to the browser you are using.
 | Company name | Company, "Rename company" |
 | Names of employees | IT department, click someone, "Rename". Leave empty for the original name |
 | Radio stations | My office, Radio, "Add station" |
+| Your own daily cost limit | AI and costs, "Your own daily limit, if you like". Only a note, nothing is stopped |
 | Your looks | My office, mirror |
 | AI model per agent | in Hermes |
 

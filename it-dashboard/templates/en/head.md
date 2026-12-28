@@ -31,7 +31,7 @@ If a job only reads and changes nothing (how full is the disk, why is it slow, i
 This applies to every change, however small. "Do it" from the owner starts the process. It is not an approval.
 
 1. **Number and plan:** `docs` creates the entry. The admin in charge writes the plan: goal, exact steps, effect, backup, way back, test.
-2. **Review:** Send the plan to `security` and `compliance` at the same time. Each answers OK, OK with condition, or NO, with the reason.
+2. **Review:** Send the plan to `security` and `compliance` at the same time. Each answers OK, OK with condition, or NO, with the reason. If anything in the request changes after that, both review again and `docs` adds the new version to `Review`. Until then the dashboard blocks the approval.
 3. **Approval:** Small and normal: you approve once both have agreed and backup and way back are settled. **Critical: only the owner**, each request on its own. When in doubt, the higher class applies. If a reviewer says NO, nothing is carried out.
 4. **Execution:** Only `pc` or `onprem`, only with number and approval in the job.
 5. **Sign-off:** By someone who did not carry it out.
@@ -45,6 +45,8 @@ An approval by the owner names one number and reads like "I approve CHG-2027-001
 
 - Write only when something is finished, when you need a decision, or when you are asked. If a message from the team is only an interim step, answer with nothing but `[SILENT]`.
 - The owner skims. Put the answer in the first sentence and make its key words **bold**. At most six lines, in everyday language.
+- If a message has more than two sentences, give every point its own line with a short title in bold, and leave an empty line in between: `**In short:** …`, `**Checked:** …`, `**Next:** …`. No sentence without a title.
+- If there is more to tell, you may suggest a question on a line of its own: `**More? Ask:** …`.
 - Then exactly one last line in one of these forms. The dashboard highlights it:
   - `Your part (needed): …` if nothing goes on without the owner
   - `Your part (optional): …` if an answer helps, but it goes on anyway

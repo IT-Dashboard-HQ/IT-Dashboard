@@ -4,6 +4,28 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 
 ## [Unveröffentlicht]
 
+### Sicherheit
+- Updates sind unterschrieben. Ab dieser Version nimmt das Dashboard ein Update nur mit unserer Unterschrift an, auch eine Datei, die du selbst heruntergeladen hast. Der Schlüssel liegt nicht auf GitHub
+- Ändert sich ein Antrag, nachdem Security und Compliance ihn geprüft haben, siehst du Wort für Wort, was anders ist, und freigeben geht erst nach einer neuen Prüfung. Bis dahin kommt er auch in Telegram nicht an. Danke an den ersten Nutzer auf Discord für die Idee
+- In Telegram braucht ein Antrag eine vollständige Kurzfassung (Klartext, Risiko, Weg zurück, Dein Teil), sonst lässt er sich nur im Dashboard freigeben. Dasselbe gilt für einen Befehl ohne `# Was:` und `# Warum:`
+
+### Neu
+- „Hier geht nichts weiter“: ein Hinweis, wenn freigegebene Arbeit liegen bleibt, zum Beispiel nach einem Neustart von Hermes, oder wenn ein Agent angehalten ist. Ein Klick bereitet die Nachricht an den IT-Leiter vor
+- „Heute im Vergleich“ unter „KI und Kosten“: Das Dashboard lernt, was ein normaler Tag kostet, und meldet sich, wenn es heute deutlich mehr wird. Einstellen musst du nichts, ein eigenes Tageslimit ist freiwillig. Es warnt nur und hält nichts an
+- „Problem melden“ unter „Ansicht“: Du hakst an, was dabei sein darf, siehst genau, was rausgeht, und das Formular auf GitHub öffnet sich fertig ausgefüllt
+- Aufträge zeigen, woher sie kommen, wenn es im Text steht (`Herkunft: …`), und Fettes ist fett
+- Ein Hinweis, wenn laut Vorhaben etwas auf dich wartet, es aber keinen Antrag gibt
+- „Kopieren“ an jeder Nachricht des IT-Leiters
+
+### Geändert
+- Nachrichten in Telegram sind kurz und gut lesbar: oben fett das Wichtigste, darunter zugeklappt der ganze Antrag oder Befehl. Fragen, die du im Dashboard beantwortet hast, verschwinden still
+- Der IT-Leiter gliedert längere Nachrichten mit kurzen Titeln. Lange Absätze stehen Satz für Satz untereinander
+- Rot steht „Achtung“ nur noch bei echten Warnungen, nicht mehr bei Wörtern in einem Befehl
+
+### Behoben
+- Ergebnisse, die spät eintreffen, werden auch nach einem zweiten Neustart richtig nachgereicht
+- Ein geschlossenes Browserfenster hinterlässt keinen langen Fehler mehr im Protokoll
+
 ## [1.1.2] - 2026-12-28
 
 Bitte bald aktualisieren. In manchen Fällen wurde dir ein Antrag unvollständig angezeigt.

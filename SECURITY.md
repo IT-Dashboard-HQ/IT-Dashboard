@@ -14,6 +14,8 @@ Only the latest version is supported.
 - After five wrong attempts a device is locked, first for five minutes, then longer each time.
 - The dashboard answers questions by itself only if you allowed it. Then two independent checks have to agree that a command only reads.
 - Password and recovery codes are stored only as hashes.
+- From version 1.2.0 updates are signed. A dashboard refuses a file without our signature, even if it comes from this project's release page.
+- If a request changes after its review, it cannot be approved until it has been reviewed again.
 
 ## What is not protected
 
@@ -21,7 +23,8 @@ Only the latest version is supported.
 - Someone in your network who knows your password, if you switched off the second factor
 - Mistakes made by the AI. Read requests before you approve them
 - The color of a risky command is a careful estimate, not a guarantee
+- The first installation. The signature protects updates, so download only from the release page of this project
 
 ## Never share these files
 
-`login.json`, `approval-code.json`, `approval-token`, `certificate/key.pem`, and `.env` and `auth.json` from Hermes.
+`login.json`, `approval-code.json`, `approval-token`, `request-history.json`, `certificate/key.pem`, and `.env` and `auth.json` from Hermes.

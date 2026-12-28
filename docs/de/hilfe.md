@@ -22,7 +22,9 @@
 
 | Problem | Lösung |
 |---|---|
-| Niemand arbeitet, obwohl etwas offen ist | Dem IT-Leiter schreiben: „Bitte weitermachen, was ist noch offen?“ Das passiert vor allem nach einem Neustart |
+| Niemand arbeitet, obwohl etwas offen ist | Das Dashboard merkt das nach 15 Minuten: Klick unter „Deine Entscheidungen“ auf **Hier geht nichts weiter** und schick die vorbereitete Nachricht ab. Das passiert vor allem nach einem Neustart |
+| „Noch nicht neu geprüft“ | Der Antrag wurde nach der Prüfung geändert. Klick auf „Neue Prüfung verlangen“ und warte, bis sie im Protokoll steht |
+| „Vergleich nicht möglich“ | Dem Dashboard fehlt der frühere Stand, zum Beispiel nach dem Zurückspielen einer Sicherung. Auch hier hilft eine neue Prüfung |
 | Der IT-Leiter antwortet nicht | Guthaben beim KI-Anbieter prüfen, dann den Hermes-Dienst |
 | Eine Frage ist abgelaufen | Der Befehl lief nicht. Oben im Balken auf „Noch einmal fragen“ klicken |
 | Ein Antrag wirkt unklar | Auf „Rückfrage“ klicken. Das ist keine Freigabe |
@@ -55,4 +57,4 @@ Unter **Ansicht** „Leuchten und Spiegelungen“ ausschalten, dann „Pixel“ 
 
 ## Nichts davon hilft?
 
-[Fehler melden](../../../../issues/new/choose). Bitte ohne Passwörter, Codes und Adressen.
+Klick auf **Ansicht**, **Problem melden**. Beschreib es, hak an, was dabei sein darf, dann öffnet sich das Formular auf GitHub fertig ausgefüllt. Startet das Dashboard nicht: [fehler melden](../../../../issues/new/choose). Bitte ohne Passwörter, Codes und Adressen.

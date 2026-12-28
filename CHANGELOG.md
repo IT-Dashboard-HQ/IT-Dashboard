@@ -7,6 +7,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 
 ## [Unreleased]
 
+### Security
+- Updates are signed. From this version on the dashboard only accepts an update that carries our signature, also a file you downloaded yourself. The key is not on GitHub
+- If a request changes after Security and Compliance have reviewed it, you see word for word what is different, and it cannot be approved until it has been reviewed again. It does not reach Telegram until then. Thanks to the first user on Discord for the idea
+- In Telegram a request needs a complete short version (In plain words, Risk, Way back, Your part), otherwise it can only be approved in the dashboard. The same goes for a command without `# What:` and `# Why:`
+
+### Added
+- "Nothing is moving here": a note if work you approved stands still, for example after a restart of Hermes, or if an agent is parked. One click prepares the message to the head of IT
+- "Today compared" under "AI and costs": the dashboard learns what a normal day costs and tells you when today gets much more expensive. Nothing to set up. Your own daily limit is optional. It only warns, it stops nothing
+- "Report a problem" under "View": you tick what may be included, see exactly what goes out, and the form on GitHub opens already filled in
+- Jobs show where they come from if the text says so (`Origin: …`), and bold text is shown bold
+- A note if your projects say something is waiting for you, but there is no request
+- "Copy" on every message of the head of IT
+
+### Changed
+- Messages in Telegram are short and easy to read: the important points at the top in bold, the whole request or command folded in below. Questions you answered in the dashboard disappear silently
+- The head of IT structures longer messages with short titles. Long paragraphs are shown sentence by sentence
+- "Warning" in red only for real warnings, no longer for words inside a command
+
+### Fixed
+- Results that arrive late are still passed on correctly after a second restart
+- A closed browser window no longer leaves a long error in the log
+
 ## [1.1.2] - 2026-12-28
 
 Please update soon. In some cases a request was shown to you incomplete.

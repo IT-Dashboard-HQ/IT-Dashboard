@@ -21,6 +21,7 @@ Gilt für den Browser, in dem du gerade bist.
 | Kinomodus | Nur das Büro, Ende mit `Esc` |
 | Kamera zurücksetzen | Zurück zur Ausgangsansicht |
 | Ohne Rückfrage erlaubt | Zeigt, was ohne Frage laufen darf, und nimmt es auf Wunsch zurück. Hier schaltest du auch „Eine Stunde lang nicht mehr fragen“ ein, zu Beginn ist das aus |
+| Problem melden | Sammelt, was beim Suchen eines Fehlers hilft. Du hakst jede Angabe selbst an |
 
 ## Programm (nur an diesem Computer)
 
@@ -54,6 +55,7 @@ Gilt für den Browser, in dem du gerade bist.
 | Name der Firma | Firma, „Firma umbenennen“ |
 | Namen der Mitarbeiter | IT-Abteilung, jemanden anklicken, „Umbenennen“. Leer heißt: wieder der ursprüngliche Name |
 | Radiosender | Mein Büro, Radio, „Sender hinzufügen“ |
+| Eigenes Tageslimit | KI und Kosten, „Eigenes Tageslimit, wenn du magst“. Nur ein Hinweis, angehalten wird nichts |
 | Dein Aussehen | Mein Büro, Spiegel |
 | KI-Modell je Agent | in Hermes |
 

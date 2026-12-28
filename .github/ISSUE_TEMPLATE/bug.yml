@@ -4,19 +4,17 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: "Please check [Help](../blob/main/docs/help.md) first. German is fine too. **Do not include passwords, codes, keys or addresses from your network.**"
-  - type: input
-    id: version
-    attributes: { label: "Version", placeholder: "1.0.0" }
-    validations: { required: true }
+      value: "Easiest way: in the dashboard under **View**, **Report a problem**. It fills in this form for you. German is fine too. **This page is public: no passwords, codes, keys or addresses from your network.**"
   - type: textarea
     id: what
-    attributes: { label: "What happened, and what did you expect?" }
+    attributes: { label: "What happened, and what did you expect?", description: "Paste the text from the dashboard here, or describe it in your own words." }
     validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: "Version", description: "Only if it is not in the text above. You find it under View.", placeholder: "1.2.0" }
   - type: textarea
     id: steps
-    attributes: { label: "How can we reproduce it?", placeholder: "1. …\n2. …" }
-    validations: { required: true }
-  - type: textarea
-    id: log
-    attributes: { label: "Last lines of the log", description: "File dashboard.log. Remove personal details first.", render: text }
+    attributes: { label: "How can we reproduce it? (optional)", placeholder: "1. …\n2. …" }
+  - type: input
+    id: contact
+    attributes: { label: "How can we ask you back? (optional)", description: "You can also just wait for an answer here. A Discord name is better than a mail address, everyone can read this.", placeholder: "Discord name" }

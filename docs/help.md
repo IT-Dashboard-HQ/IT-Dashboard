@@ -24,10 +24,12 @@
 
 | Problem | Solution |
 |---|---|
-| Nobody works although something is open | Write to the head of IT: "Please carry on, what is still open?" This happens mostly after a restart |
+| Nobody works although something is open | The dashboard notices this after 15 minutes: click **Nothing is moving here** under "Your decisions" and send the prepared message. This happens mostly after a restart |
 | The head of IT does not answer | Check your balance with the AI provider, then the Hermes service |
 | A question has expired | The command did not run. Click "Ask again" in the bar at the top |
 | A request is unclear | Click "Ask back". That is not an approval |
+| "Not reviewed again yet" | The request was changed after its review. Click "Ask for a new review" and wait until it is in the change log |
+| "Comparison not possible" | The dashboard has lost the earlier version, for example after restoring a backup. A new review solves this too |
 | Too expensive | See who uses the most under "AI and costs". Choose a cheaper model in Hermes |
 
 ## Devices
@@ -57,4 +59,4 @@ Switch off "Glow and reflections" under **View**, then set "Pixels" coarser. Har
 
 ## None of this helps?
 
-[Report a bug](../../../issues/new/choose). Without passwords, codes or addresses, please.
+Click **View**, **Report a problem**. Describe it, tick what may be included, and the form on GitHub opens already filled in. If the dashboard does not start: [report a bug](../../../issues/new/choose). Without passwords, codes or addresses, please.

@@ -26,6 +26,8 @@ See the [changelog](../CHANGELOG.md) for what is new.
 
 Either way the file is checked first and everything that is replaced is backed up. Your settings, login, devices, reports, chats and team stay as they are. If the new version does not start, the old one comes back by itself.
 
+**Is the file really from us?** From version 1.2.0 every release is signed. The dashboard only accepts an update with our signature, no matter where the file came from. The key is not stored on GitHub, so nobody who gets into the project there can push a changed version to you. A completely new installation cannot check this, so always download from this project's release page.
+
 **Instructions of the agents:** Agents that still have the instructions they came with get the new ones, with a backup. If you or your team changed them, they stay as they are, and the dashboard names those agents.
 
 **Looking for new versions:** Once a day the dashboard asks GitHub for the newest version number. Nothing about you is sent, GitHub only sees your internet address, as with any web page. Nothing is downloaded or changed without your click. You can switch it off under **View**, **Look for new versions daily**.
@@ -42,10 +44,12 @@ Either way the file is checked first and everything that is replaced is backed u
 4. Run all tests.
 5. Check for personal data: names, addresses, logs, keys. Put your own patterns into `tests/privat.txt`, one per line, and `test_paket_a.py` searches for them.
 6. Run `python3 tools/release.py`. It builds the ZIP file in `release/`.
-7. On GitHub, create the tag `vNUMBER` and the release, using the text from the changelog. Attach the ZIP file.
+7. Sign it: `python3 tools/sign.py`. Only the owner of the key can do that. The signature goes into the comment of the ZIP file, the file stays a single one. Without it no dashboard accepts the update.
+8. On GitHub, create the tag `vNUMBER` and the release, using the text from the changelog. Attach the ZIP file.
 
 **Rules**
 - A published release is never changed. If something is wrong, the last number goes up.
+- The signing key never goes to GitHub or into a chat. A second public key can be added in `signature.py` to replace the first one step by step.
 - A new version must be able to read the files of the previous one.
 - Security fixes get their own release immediately.
 - English comes first. Update the German page in `docs/de` in the same commit.

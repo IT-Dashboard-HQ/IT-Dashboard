@@ -22,7 +22,7 @@ Your team runs in Hermes. Claude runs in its own app and sees only the folders y
 >
 > When something has to be done, write a job for the head of IT as a text file (`.txt`, UTF-8, at most 4,000 characters) into the folder `inbox`. The file name is the subject. If the job is about an existing request, put its number into the file name, for example `New package for 052.txt`.
 >
-> A job says what should happen, why, and how to tell that it worked. It never contains an approval, a password, a code or a key. I approve only in the dashboard.
+> A job says what should happen, why, and how to tell that it worked. The first line says where it comes from, for example `Origin: chat with Claude, 2027-01-05`. It never contains an approval, a password, a code or a key. I approve only in the dashboard.
 >
 > In the folder `it-department` please only read. `changes.md` is the change log.
 
@@ -38,13 +38,15 @@ Sometimes a request is waiting for you while something newer is already on its w
 
 The window shows the next steps in order, for example: send the newer job first, then wait. The request comes back by itself when it is ready. If you are sure, you can still choose **Approve anyway**.
 
+**One case is different:** if the request was changed after its review, or if the dashboard cannot compare that any more, there is no "Approve anyway". Click **Ask for a new review**. Once the new review is in the change log, you can approve.
+
 The first two need the number in the file name or at the beginning of the text. The third works without an assistant.
 
 **If a job comes after the approval,** the assistant should say so on a line of its own: `When: after the approval`. The request then shows the order instead of the warning: decide first, then send the job.
 
 ## Good to know
 
-- **Who wrote a job?** Any program on your computer can put a file into the inbox. The dashboard cannot check the sender, so read the whole text before you send it.
+- **Who wrote a job?** Any program on your computer can put a file into the inbox. The dashboard cannot check the sender, so read the whole text before you send it. A line `Origin: …` at the top is shown to you, but it is only what the text claims.
 - **Other assistants** work too, as long as they can write a text file into that folder.
 - **Privacy:** What Claude reads in the connected folders is sent to its provider, Anthropic. The change log can contain names and addresses from your home.
 - **Cost:** Claude has its own plan and limits, separate from the provider of your team.

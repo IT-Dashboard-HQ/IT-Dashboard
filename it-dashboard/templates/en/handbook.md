@@ -19,7 +19,7 @@ A job that only reads and changes nothing needs no number, no plan and no review
 ## Path of a change
 
 1. `docs` creates the entry with the next number.
-2. The admin in charge writes the plan. Every change to it is a new plan version and needs a new review.
+2. The admin in charge writes the plan. Every change to it is a new plan version and needs a new review by the same reviewers. `docs` then adds it to the line `Review`, for example `security OK, compliance OK (version 2, 2027-01-06)`. Without that the dashboard blocks the approval.
 3. `security` and `compliance` review at the same time: OK, OK with condition, NO.
 4. Approval by class.
 5. `pc` or `onprem` carries it out, exactly as planned.
@@ -100,6 +100,7 @@ Files: `decisions.md` in the folder above, and one notebook per person in `noteb
 ## Fixed rules
 
 - Nothing without a number and an approval.
+- Hermes is restarted from the main profile: `hermes -p default gateway stop`, wait until it has ended, then start it: on Windows with `schtasks /Run /TN Hermes_Gateway` if that task exists, otherwise `hermes -p default gateway start`. A gateway started from your own window can end together with it. Without `-p default` the command only parks the own profile, and that agent gets no more jobs. The restart cuts off running work, so write down the state first. Check afterwards that all profiles are served.
 - If the Head of IT cannot reach the team, he does not start.
 - First prove the login works, then open a port. If something becomes reachable, it is tested from a second device.
 - Direct questions in the dashboard are for information only, never a job or an approval.

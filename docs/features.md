@@ -29,6 +29,8 @@ Everything the dashboard can do, page by page. Switch pages at the top or with t
 - **Allowed without asking:** under **View**. What you allowed beforehand, with one click to withdraw it, and what Hermes let through by itself
 - **Briefing:** once a day, a short report on what happened since your last visit
 - **Not yet:** a request that has been overtaken or is not finished says so and stops reminding you
+- **Changed after the review:** if a request changes after Security and Compliance have looked at it, you see word for word what is different. You can only approve once it has been reviewed again. Credentials and addresses are hidden in the comparison
+- **Nothing is moving here:** a note if nobody has been working on something you approved for 15 minutes, or if an agent is parked in Hermes. One click prepares the message to the head of IT
 - **Inbox** for prepared jobs, sent only after you click, for example from [Claude](assistant.md)
 - **Radio** with free stations, and you can add your own
 - Aquarium, video wall, collection, and a mirror to change your looks
@@ -58,6 +60,7 @@ Everything the dashboard can do, page by page. Switch pages at the top or with t
 
 - Today's costs by agent, purpose and model, going back 90 days
 - These are estimates from Hermes, not an invoice
+- **Today compared:** the dashboard learns what a normal day costs and tells you when today gets much more expensive, and who caused it. Nothing to set up. If you like, add your own daily limit. Either way it only warns and stops nothing
 
 **Keeping costs under control:** Set a limit with your provider. The office itself, the briefing, the quick round and the weekly report cost nothing. Only messages and the team's work cost money.
 
@@ -83,7 +86,8 @@ Everything the dashboard can do, page by page. Switch pages at the top or with t
 
 - **Banner, sound and Windows notification** when someone needs your OK, with the time left
 - **Weekly report** as PDF, Fridays from 4 pm
-- **Approvals in Telegram** with their own code and an emergency stop
+- **Report a problem:** under **View**. You choose what to include and see exactly what goes out. The form on GitHub opens already filled in, you send it there
+- **Approvals in Telegram** with their own code and an emergency stop. Short at the top, the whole request folded in below
 - **Login** with password, optional code, recovery codes, list of recent logins
 - **Phone access** in your own network, encrypted
 

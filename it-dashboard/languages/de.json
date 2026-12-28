@@ -2579,12 +2579,8 @@
   "What should be included?": "Was soll dabei sein?",
   "Tick all": "Alle ankreuzen",
   "How can we ask you back? (optional)": "Wie können wir dich zurückfragen? (freiwillig)",
-  "Exactly this is copied": "Genau das wird kopiert",
-  "Read the text before you copy it, reports on GitHub are public. ": "Lies den Text, bevor du ihn kopierst, Meldungen auf GitHub sind öffentlich. ",
   "Only known patterns are hidden: credentials, addresses, mail addresses, computer and user name. The dashboard does not recognise other names.": "Ausgeblendet werden nur bekannte Muster: Zugangsdaten, Adressen, Mailadressen, Rechner- und Benutzername. Andere Namen erkennt das Dashboard nicht.",
-  "Copied. Paste it into the first large field on GitHub.": "Kopiert. Füg es auf GitHub in das erste große Feld ein.",
   "Copying did not work. Select the text and copy it yourself.": "Kopieren ging nicht. Markiere den Text und kopier ihn selbst.",
-  "Copy and open GitHub": "Kopieren und GitHub öffnen",
   "Job, according to the text from: {}": "Auftrag, laut Text von: {}",
   "According to the text from: {}": "Laut Text von: {}",
   " Left {}. This has not been verified.": " Abgelegt {}. Die Angabe ist nicht geprüft.",
@@ -2624,7 +2620,14 @@
   "Credentials": "Zugangsdaten",
   "is connected": "verbunden",
   "is running": "läuft",
-  "is not running": "läuft nicht"
+  "is not running": "läuft nicht",
+  "Copied.": "Kopiert.",
+  "Only copy": "Nur kopieren",
+  "Too long for the link. The text is copied, paste it into the first field on GitHub.": "Zu lang für den Link. Der Text ist kopiert, füg ihn auf GitHub ins erste Feld ein.",
+  "The form is open and filled in. Look it over there and send it.": "Das Formular ist offen und ausgefüllt. Sieh es dort durch und schick es ab.",
+  "Open on GitHub": "Auf GitHub öffnen",
+  "Exactly this goes to GitHub": "Genau das geht an GitHub",
+  "Read the text first, reports on GitHub are public. ": "Lies den Text zuerst durch, Meldungen auf GitHub sind öffentlich. "
  },
  "bezeichner": {
   "Class": "Klasse",

@@ -24,6 +24,8 @@ Was neu ist, steht im [Changelog](../../CHANGELOG.de.md).
 
 Auf beiden Wegen wird die Datei zuerst geprüft und alles gesichert, was ersetzt wird. Einstellungen, Zugang, Geräte, Berichte, Chats und Team bleiben, wie sie sind. Startet die neue Version nicht, kommt die alte von selbst zurück.
 
+**Ist die Datei wirklich von uns?** Ab Version 1.2.0 ist jedes Release unterschrieben. Das Dashboard nimmt ein Update nur mit unserer Unterschrift an, egal woher die Datei kommt. Der Schlüssel liegt nicht auf GitHub. Wer sich dort Zugang verschafft, kann dir also keine veränderte Version unterschieben. Eine ganz neue Installation kann das nicht prüfen, lade deshalb immer von der Release-Seite dieses Projekts.
+
 **Anweisungen der Agenten:** Wer noch die mitgelieferten Anweisungen hat, bekommt die neuen, mit Sicherung. Hast du oder dein Team sie geändert, bleiben sie, und das Dashboard nennt diese Agenten.
 
 **Nach neuen Versionen sehen:** Einmal am Tag fragt das Dashboard bei GitHub nach der neuesten Versionsnummer. Über dich wird nichts gesendet, GitHub sieht nur deine Internetadresse, wie bei jeder Webseite. Ohne deinen Klick wird nichts geladen oder geändert. Abschalten kannst du es unter **Ansicht**, **Täglich nach Updates sehen**.
@@ -40,9 +42,11 @@ Auf beiden Wegen wird die Datei zuerst geprüft und alles gesichert, was ersetzt
 4. Alle Tests ausführen.
 5. Auf persönliche Daten prüfen: Namen, Adressen, Protokolle, Schlüssel. Eigene Muster kommen in `tests/privat.txt`, eines je Zeile, `test_paket_a.py` sucht danach.
 6. `python3 tools/release.py` ausführen. Das baut die ZIP-Datei in `release/`.
-7. Auf GitHub den Tag `vNummer` und das Release anlegen, Text aus dem Changelog übernehmen und die ZIP-Datei anhängen.
+7. Unterschreiben: `python3 tools/sign.py`. Das kann nur, wer den Schlüssel hat. Die Unterschrift steht im Kommentar der ZIP-Datei, es bleibt eine einzige Datei. Ohne sie nimmt kein Dashboard das Update an.
+8. Auf GitHub den Tag `vNummer` und das Release anlegen, Text aus dem Changelog übernehmen und die ZIP-Datei anhängen.
 
 **Regeln**
 - Ein veröffentlichtes Release wird nie nachträglich geändert. Stimmt etwas nicht, kommt eine neue letzte Zahl.
+- Der Schlüssel kommt nie auf GitHub oder in einen Chat. In `signature.py` lässt sich ein zweiter öffentlicher Schlüssel eintragen, um den ersten Schritt für Schritt abzulösen.
 - Eine neue Version muss die Dateien der vorherigen lesen können.
 - Sicherheitskorrekturen bekommen sofort ein eigenes Release.

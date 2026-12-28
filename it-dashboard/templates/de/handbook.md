@@ -19,7 +19,7 @@ Ein Auftrag, der nur liest und nichts ändert, braucht keine Nummer, keinen Plan
 ## Weg einer Änderung
 
 1. `docs` legt den Eintrag mit der nächsten Nummer an.
-2. Der zuständige Admin schreibt den Plan. Jede Änderung daran ist eine neue Planfassung und muss neu geprüft werden.
+2. Der zuständige Admin schreibt den Plan. Jede Änderung daran ist eine neue Planfassung und muss von denselben Prüfern neu geprüft werden. `docs` ergänzt das danach in der Zeile `Prüfung`, zum Beispiel `security OK, compliance OK (Fassung 2, 2027-01-06)`. Sonst sperrt das Dashboard die Freigabe.
 3. `security` und `compliance` prüfen gleichzeitig: OK, OK mit Auflage, NEIN.
 4. Freigabe nach Klasse.
 5. `pc` oder `onprem` setzt um, genau nach Plan.
@@ -100,6 +100,7 @@ Dateien: `decisions.md` im Ordner darüber und ein Merkheft je Kollege in `noteb
 ## Feste Regeln
 
 - Nichts ohne Nummer und Freigabe.
+- Hermes wird aus dem Hauptprofil neu gestartet: `hermes -p default gateway stop`, warten, bis es beendet ist, dann starten: unter Windows mit `schtasks /Run /TN Hermes_Gateway`, falls es die Aufgabe gibt, sonst `hermes -p default gateway start`. Ein Gateway, das aus deinem eigenen Fenster gestartet wurde, kann mit ihm enden. Ohne `-p default` hält der Befehl nur das eigene Profil an, und dieser Agent bekommt keine Aufträge mehr. Der Neustart bricht laufende Arbeit ab, schreib den Stand also vorher auf. Prüf danach, dass alle Profile bedient werden.
 - Erreicht der IT-Leiter das Team nicht, fängt er nicht an.
 - Erst belegen, dass die Anmeldung funktioniert, dann einen Port öffnen. Wird etwas neu erreichbar, testet man es von einem zweiten Gerät.
 - Direkte Fragen im Dashboard sind nur Auskünfte, nie Auftrag oder Freigabe.

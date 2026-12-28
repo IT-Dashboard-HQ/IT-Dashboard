@@ -27,6 +27,8 @@ Alles, was das Dashboard kann, nach Seiten sortiert. Umschalten geht oben oder m
 - **Ohne Rückfrage erlaubt:** unter **Ansicht**. Was du vorab erlaubt hast, mit einem Klick zum Zurücknehmen, und was Hermes selbst durchgelassen hat
 - **Lage:** einmal am Tag ein kurzer Bericht, was seit deinem letzten Besuch war
 - **Noch nicht:** Ein Antrag, der überholt oder nicht fertig ist, sagt das und erinnert dich nicht mehr
+- **Nach der Prüfung geändert:** Ändert sich ein Antrag, nachdem Security und Compliance ihn angesehen haben, siehst du Wort für Wort, was anders ist. Freigeben geht erst, wenn neu geprüft wurde. Zugangsdaten und Adressen sind im Vergleich ausgeblendet
+- **Hier geht nichts weiter:** ein Hinweis, wenn seit 15 Minuten niemand an etwas arbeitet, das du freigegeben hast, oder wenn ein Agent in Hermes angehalten ist. Ein Klick bereitet die Nachricht an den IT-Leiter vor
 - **Auftragseingang** für vorbereitete Aufträge, verschickt wird erst nach deinem Klick, zum Beispiel von [Claude](assistent.md)
 - **Radio** mit freien Sendern, eigene lassen sich ergänzen
 - Aquarium, Videowand, Sammlung und ein Spiegel für dein Aussehen
@@ -52,6 +54,7 @@ Alles, was das Dashboard kann, nach Seiten sortiert. Umschalten geht oben oder m
 
 - Kosten heute, je Agent, je Zweck und je Modell, 90 Tage zurück
 - Es sind Schätzwerte von Hermes, keine Rechnung
+- **Heute im Vergleich:** Das Dashboard lernt, was ein normaler Tag kostet, und meldet sich, wenn es heute deutlich mehr wird und wer es war. Einstellen musst du nichts. Wenn du magst, kommt ein eigenes Tageslimit dazu. In beiden Fällen warnt es nur und hält nichts an
 
 **Kosten im Griff behalten:** Setz ein Limit beim Anbieter. Das Büro selbst, Lage, kurze Runde und Wochenbericht kosten nichts. Geld kosten nur Nachrichten und die Arbeit des Teams.
 
@@ -75,7 +78,8 @@ Alles, was das Dashboard kann, nach Seiten sortiert. Umschalten geht oben oder m
 
 - **Balken, Ton und Windows-Hinweis**, wenn jemand dein OK braucht, mit Restzeit
 - **Wochenbericht** als PDF, freitags ab 16 Uhr
-- **Freigaben in Telegram** mit eigenem Code und Not-Aus
+- **Problem melden:** unter **Ansicht**. Du wählst, was dabei ist, und siehst genau, was rausgeht. Das Formular auf GitHub öffnet sich ausgefüllt, abschicken tust du es dort
+- **Freigaben in Telegram** mit eigenem Code und Not-Aus. Oben das Wichtigste, darunter zugeklappt der ganze Antrag
 - **Anmeldung** mit Passwort, wahlweise Code, Rettungscodes, Liste der letzten Anmeldungen
 - **Handy-Zugriff** im eigenen Netz, verschlüsselt
 
