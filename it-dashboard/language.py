@@ -15,7 +15,7 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 SPRACHEN = ("en", "de")
-MODULE = ("dashboard", "command_check", "auto_approved", "login", "report", "achievements", "remote_approval", "names", "qr", "encryption")
+MODULE = ("dashboard", "command_check", "auto_approved", "login", "report", "achievements", "remote_approval", "hints", "names", "qr", "encryption")
 MARKE = "\x00"  # steht in f-Texten für einen eingesetzten Wert
 
 

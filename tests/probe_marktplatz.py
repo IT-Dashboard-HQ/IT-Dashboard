@@ -18,7 +18,7 @@ T = Path(tempfile.mkdtemp()); H = T / "hermes"; D = H / "it-dashboard"; (H / "kn
 L.HIER = D; L.HERMES = H; L.MESSWERTE.datei = D / "m.json"; F.TOKEN, F.DATEI = D / "approval-token", D / "approval-code.json"; zugang.DATEI, zugang.PROTOKOLL = D / "login.json", D / "logins.log"
 L.hermes_stand = lambda: {"laeuft": True}; L.Auftraege.programm = staticmethod(lambda: "hermes"); CHG = H / "knowledge/it-department/changes.md"; A = {}
 def protokoll():
-    CHG.write_text("# Log\n\n" + "\n".join(f"### CHG-2026-{k} · Project {k} · reviewed, waiting for approval by the owner\nDate: 2026-12-24\nClass: {a}\nEffect: It works.\nPlan version 2: there\n{x}\n" for k, (a, x) in A.items()), encoding="utf-8")
+    CHG.write_text("# Log\n\n" + "\n".join(f"### CHG-2026-{k} · Project {k} · reviewed, waiting for approval by the owner\nDate: 2026-12-24\nClass: {a}\nEffect: It works.\nIn plain words: It works.\nRisk: hardly any\nWay back: old file\nYour part: nothing\nPlan version 2: there\n{x}\n" for k, (a, x) in A.items()), encoding="utf-8")
 protokoll(); l = L.Dashboard({**json.loads(json.dumps(L.STANDARD)), "sender": []}); E = l.entscheidungen; zugang._schreiben({"passwort": zugang._eintrag("probe-passwort-1"), "codes": [], "stand": 1}); F.token_anlegen()
 S = L.Server(("127.0.0.1", PORT), L.handler(l, PORT)); threading.Thread(target=S.serve_forever, daemon=True).start(); k = F.vormerken(); G = F.VORGEMERKT[k]["schluessel"]; F.einloesen(k, zugang._totp(G, int(time.time() // 30)))
 def code():

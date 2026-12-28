@@ -250,6 +250,13 @@ def adressen(text, namen=()):
     return sum(len(m.findall(text)) for m in ADRESSE), [n for _, n in sorted(stellen)][:3]
 
 
+def kurz_pflicht(sicht, fehlt):
+    """Ohne vollständige Kurzfassung kein Freigeben in Telegram. Ablehnen geht immer."""
+    if fehlt and not sicht["nur_dashboard"]:
+        grund = f"The short version is missing: {', '.join(fehlt)}."
+        sicht.update(nur_dashboard=True, grund=grund, hinweis=f"{grund} Approval only in the dashboard. Look at it there.")
+
+
 def ansicht(roh, namen=()):
     """Ein Text, wie er in Telegram stehen darf, und ob dort freigegeben werden kann. Das entscheidet nur das Dashboard, nie das Plugin."""
     text, weg = ausblenden(roh)
@@ -259,6 +266,15 @@ def ansicht(roh, namen=()):
     hinweis = ((f"Concerns: {', '.join(genannt)}. " if genannt else "") + ("One address is" if n == 1 else f"{n} addresses are") + " hidden. ") if n else ""
     return {"text_teile": teile[:TEILE], "ausgeblendet": bool(weg), "maskiert": bool(weg), "ausgeblendet_was": weg, "adressen": n, "betrifft": genannt if n else [], "nur_dashboard": bool(grund), "grund": grund,
             "hinweis": f"{'Something is missing here: ' if 'zugangsdaten' in weg and len(teile) <= TEILE else ''}{grund} Approval only in the dashboard. Look at it there." if grund else hinweis + "Approval is possible." if n else ""}
+
+
+def knapp(text, laenge):
+    """Ein kurzer Satz fürs Handy: ohne Geheimes, Adressen und Sternchen, gekürzt am Satz- oder Wortende. Gekürztes endet mit „…“."""
+    text = re.sub(r"\s+", " ", re.sub(r"\*\*|`", "", ausblenden(str(text or ""))[0])).strip()
+    if len(text) <= laenge:
+        return text
+    satz = max(text.rfind(z, laenge // 2, laenge) for z in (". ", "! ", "? "))
+    return text[:satz + 1] + " …" if satz > 0 else text[:max(text.rfind(" ", 0, laenge - 1), laenge // 2)].rstrip(" ,;:–—-(") + " …"
 
 
 def teilen(text, laenge=TEIL):

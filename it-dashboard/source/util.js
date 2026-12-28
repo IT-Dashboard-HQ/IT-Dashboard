@@ -4,6 +4,11 @@ export const merke = { lies(n, s) { try { const w = localStorage.getItem("dashbo
 const GELD = "$#"; // Schreibweise eines Betrags, # ist die Zahl
 export const geld = (n, k = 2) => GELD.replace("#", n.toLocaleString("en-GB", { minimumFractionDigits: k, maximumFractionDigits: k })), zahl = n => Math.round(n).toLocaleString("en-GB"), gross = n => n >= 1e6 ? (n / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 1 }) + " M" : n >= 1e4 ? zahl(n / 1000) + " K" : zahl(n);
 /* Ein Antrag, den du jetzt entscheiden kannst. Mit Vorbehalt (etwas Neueres liegt vor, oder er ist nicht fertig) meldet er sich nicht */
+/* In die Zwischenablage. Ohne Verschlüsselung gibt es den üblichen Weg im Browser nicht, dann über ein Textfeld */
+export async function kopiere(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { }
+  const f = document.createElement("textarea"); f.value = text; f.style.cssText = "position:fixed;opacity:0"; (document.querySelector("dialog[open]") || document.body).append(f); f.select(); let gut = false; try { gut = document.execCommand("copy"); } catch { } f.remove(); return gut;
+}
 export const reif = c => c.art === "wartet" && !(c.vorbehalt || []).length;
 export const hm = z => new Date(z * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), hms = z => new Date(z * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 export const dauer = s => s < 1 ? "at once" : s < 60 ? Math.round(s) + " s" : s < 3600 ? Math.round(s / 60) + " min" : Math.floor(s / 3600) + " h " + Math.round(s % 3600 / 60) + " min";

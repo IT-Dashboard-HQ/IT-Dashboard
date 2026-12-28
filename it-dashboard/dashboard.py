@@ -6,7 +6,7 @@ Seite nur in die Bot Chats: dem IT-Leiter, was du im Chefbüro tippst, und offen
 Punkte, die du ihm zuweist, den anderen Agenten nur Fragen (siehe FRAGE_REGEL). Eigene Dateien: history.json (Erreichbarkeit),
 costs.json (Kosten je Tag), measurements.json (Antwortzeiten, Auslastung des PCs),
 jobs.json (zugewiesene Punkte), settings.json (Geräte und Radiosender),
-decisions.json (was du wann entschieden hast) und plain-words.json (Kurzfassungen der Anträge).
+decisions.json (was du wann entschieden hast), request-history.json (jede Fassung offener Anträge), hints.json (weggeklickte Hinweise) und plain-words.json (Kurzfassungen der Anträge).
 Erreichbar ist die Seite auf diesem PC (http://localhost:8790) und im LAN verschlüsselt
 (https://<Adresse des PCs>:8790, encryption.py), überall nur mit Passwort und Einmalcode (login.py). Fehlen Handy oder Passwort: Rettungscodes auf der
 Anmeldeseite, am PC „New login.cmd“.
@@ -19,11 +19,13 @@ import contextlib
 import ctypes
 import difflib
 import hashlib
+import hmac
 import html
 import ipaddress
 import json
 import os
 import re
+import secrets
 import shutil
 import socket
 import sqlite3
@@ -46,7 +48,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 HERMES = Path(os.environ.get("DASHBOARD_HERMES", HIER.parent))
 WINDOWS = os.name == "nt"
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 UNSICHTBAR = 0x08000000 if WINDOWS else 0  # kein Konsolenfenster
 sys.path.insert(0, str(HIER))  # Start mit -I nimmt den eigenen Ordner nicht in den Suchpfad auf
 import login as zugang  # noqa: E402
@@ -58,6 +60,7 @@ import auto_approved as durchgewinkt  # noqa: E402
 import names as namen  # noqa: E402
 import language as sprache  # noqa: E402
 import encryption as tls  # noqa: E402
+import hints as hinweise  # noqa: E402
 import team  # noqa: E402
 import update  # noqa: E402
 
@@ -1958,10 +1961,14 @@ class Nachreichen(threading.Thread):
     def __init__(self, dashboard):
         super().__init__(daemon=True)
         self.dashboard, self.datei = dashboard, HIER / "delivered.json"
+        self.erledigt, self.ab = [], time.time()  # beim allerersten Start zählt nur, was ab jetzt fertig wird
         try:
-            self.erledigt, self.ab = list(json.loads(self.datei.read_text(encoding="utf-8")))[-300:], 0
-        except (OSError, ValueError):
-            self.erledigt, self.ab = [], time.time()  # beim allerersten Start zählt nur, was ab jetzt fertig wird
+            d = json.loads(self.datei.read_text(encoding="utf-8"))
+            if isinstance(d, list):  # bis 1.1.2, der Zeitpunkt fehlt. Angelegt wurde die Datei beim ersten Start
+                d = {"erledigt": d, "ab": self.datei.stat().st_mtime}
+            self.erledigt, self.ab = list(d["erledigt"])[-300:], float(d["ab"])
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
 
     @staticmethod
     def glatt(text):
@@ -1992,7 +1999,7 @@ class Nachreichen(threading.Thread):
 
     def merken(self, nummern):
         self.erledigt = [*self.erledigt, *nummern][-300:]
-        json_schreiben(self.datei, self.erledigt)
+        json_schreiben(self.datei, {"ab": self.ab, "erledigt": self.erledigt})
 
     def einmal(self):
         l = self.dashboard
@@ -2013,8 +2020,7 @@ class Nachreichen(threading.Thread):
         return None
 
     def run(self):
-        if not self.datei.exists():
-            self.merken([])
+        self.merken([])  # hält den Zeitpunkt fest, damit auch ein zweiter Neustart nichts Altes nachreicht
         while True:
             time.sleep(20)
             try:
@@ -2038,6 +2044,8 @@ class Briefkasten:
     """
 
     UNTERSCHRIFT = "(Prepared job, sent by me. Not an approval.)"
+    # Eigene Zeile am Anfang, zum Beispiel „Origin: scheduled task …“. Nur eine Angabe: Schreiben kann sie jedes Programm
+    HERKUNFT = re.compile(r"\A((?:(?:Subject|Betreff):[^\n]*\n\s*)?)(?:Origin|Herkunft):[ \t]*(\S[^\n]*)\n?", re.I)
     HOECHSTENS = 7500  # Zeichen, der Chat nimmt 8.000
     # Fängt übliche Formulierungen ab, mehr nicht. Entscheidend ist die Regel: Was diese Unterschrift trägt, ist nie eine Freigabe.
     FREIGABE = re.compile(r"\bgebe\b.{0,300}?\bfrei\b|\bhiermit\b.{0,60}?\bfrei(?:gegeben)?\b|\bist\s+(?:damit\s+|jetzt\s+|somit\s+)?freigegeben\b"
@@ -2048,6 +2056,11 @@ class Briefkasten:
         self.ordner = HIER / "inbox"
         self.schloss = threading.RLock()
         self.unterwegs = {}  # Nachricht -> (abgelegte Datei, ursprünglicher Platz), solange sie sich zurücknehmen lässt
+
+    @classmethod
+    def anfang(cls, text):
+        """Die ersten Zeichen ohne die Zeile zur Herkunft. Darin wird nach der Nummer eines Antrags gesucht."""
+        return cls.HERKUNFT.sub(r"\1", text, count=1).strip()[:160]
 
     @classmethod
     def putzen(cls, text):
@@ -2089,7 +2102,8 @@ class Briefkasten:
             titel = kurz(self.putzen(p.stem), 80) or "Untitled"
             # Die Kennung hängt am Inhalt: Ändert sich die Datei, nachdem du sie gelesen hast, gilt dein Klick nicht mehr.
             kennung = hashlib.sha256(f"{p.name}\0{text}".encode("utf-8")).hexdigest()[:24]
-            briefe.append({"id": kennung, "titel": titel, "zeit": zeit, "text": text, "sperre": self.pruefen(text), "datei": p})
+            herkunft = self.HERKUNFT.search(text[:600])
+            briefe.append({"id": kennung, "titel": titel, "zeit": zeit, "text": text, "herkunft": kurz(herkunft[2], 90) if herkunft else "", "sperre": self.pruefen(text), "datei": p})
         return briefe
 
     def stand(self):
@@ -2105,7 +2119,7 @@ class Briefkasten:
                 m = re.match(r"(\d{4}-\d\d-\d\d \d{6}) [0-9a-f]{4} (.+)$", p.stem)
                 zeit = datetime.strptime(m[1], "%Y-%m-%d %H%M%S").timestamp() if m else 0
                 if time.time() - zeit < 3 * 86400:
-                    aus.append((zeit, m[2], p.read_text(encoding="utf-8", errors="replace")[:160]))
+                    aus.append((zeit, m[2], self.anfang(p.read_text(encoding="utf-8", errors="replace"))))
         except (OSError, ValueError):
             pass
         return sorted(aus)[-30:]
@@ -2174,6 +2188,190 @@ class Briefkasten:
                     print("Inbox:", f)
 
 
+# Hermes begründet auf Englisch und in Fachbegriffen. Dieselbe Tabelle steht in source/freigabe.js
+GRUND = [(re.compile(m, f), t) for m, f, t in (
+    (r"exfiltration|reverse shell|metadata endpoint", re.I, "Could send data to the outside. If in doubt, reject."),
+    (r"remote content|remote script|Invoke-Expression|decoded content|obfuscation", re.I, "Runs something from the internet or something obfuscated. If in doubt, reject."),
+    (r"shadow|backups?\b", re.I, "Deletes backups."),
+    (r"format |disk|block device|wipe", re.I, "Can overwrite or wipe a drive."),
+    (r"delete service|system service|stop service", re.I, "Stops, starts or deletes a service."),
+    (r"registry", re.I, "Changes the Windows registry."),
+    (r"docker|podman|container", re.I, "Stops, deletes or changes containers."),
+    (r"recursive delete|destructive delete|delete in root|find -(delete|exec)|\brm\b", re.I, "Deletes files or whole folders."),
+    (r"hermes (gateway|update)|kills running agents", re.I, "Restarts Hermes. Ongoing work is cut off."),
+    (r"shutdown|reboot|poweroff", re.I, "Restarts a computer or switches it off."),
+    (r"kill", re.I, "Ends running programs immediately."),
+    (r"SSH|secret|credential", re.I, "Accesses keys or credentials."),
+    (r"config|shell-rc", re.I, "Changes a configuration."),
+    (r"writable|chown|ACLs?\b|Everyone", re.I, "Changes access permissions."),
+    (r"^git |\bgit (reset|force|clean|branch)", re.I, "Discards or overwrites versions in Git."),
+    (r"SQL", 0, "Deletes data from a database."),
+    (r"-e\/-c|script execution|heredoc|encoded command|execution flag|immediate execution", re.I, "Runs a script. Hermes cannot judge by itself what exactly happens in it."),
+)]
+
+
+def grund_klartext(grund):
+    treffer = [t for r, t in GRUND if r.search(grund)][:2]
+    return " ".join(treffer) or grund
+
+
+class Verlauf:
+    """Merkt sich jede Fassung eines offenen Antrags und zeigt, was sich seit der Prüfung geändert hat.
+
+    Verglichen werden die Zeilen im Änderungsprotokoll. Ob eine Prüfung gründlich war, weiß das Dashboard nicht: „Neu geprüft“ heißt,
+    dass die Zeile mit der Prüfung nach der Änderung neu geschrieben wurde.
+
+    Im Zweifel gesperrt: Ist der gespeicherte Verlauf weg oder unlesbar, heißt es „Vergleich nicht möglich“, bis neu geprüft wurde.
+    Zugangsdaten werden schon vor dem Speichern ausgeblendet. Im Vergleich bekommen sie und Adressen Nummern: So sieht man, dass sich eine
+    geändert hat, aber nicht, wie sie lautet.
+    """
+
+    # Diese Punkte beschreiben den Ablauf, nicht den Inhalt. Alles andere zählt als Inhalt
+    ABLAUF = re.compile(r"^(?:Date|Review|Verdicts?|Team opinion|Approval|Looked up|Learned|Reference|Sign-off|Done|Test|Plan|Datum|Prüfung|Prüfstand|Urteile?|Team-Meinung|Freigabe|Nachgesehen|Gelernt|Bezug|Abnahme|Umgesetzt)\b", re.I)
+    PRUEFUNG = re.compile(r"^(?:Review|Verdicts?|Prüfung|Prüfstand|Urteile?)\b", re.I)
+    NACHTRAG, FASSUNGEN = 600, 40  # So lange nach der Prüfung schreibt das Team den Eintrag noch fertig
+
+    def __init__(self):
+        self.datei, self.schloss, self.akten = HIER / "request-history.json", threading.RLock(), {}
+        # Die Marke sagt, dass es schon einen Verlauf gab. Ohne sie ist es der erste Start, und jeder offene Antrag bekommt seine Erstvorlage
+        self.marke, self.luecke, self.kaputt = HIER / "request-history.since", False, set()
+        try:
+            d = json.loads(self.datei.read_text(encoding="utf-8"))
+            if not isinstance(d, dict):
+                raise ValueError("no history")
+            heil = lambda v: isinstance(v, list) and v and all(isinstance(f, dict) and {"zeit", "art", "punkte", "titel"} <= set(f) and isinstance(f["zeit"], (int, float)) and isinstance(f["titel"], str)
+                                                               and isinstance(f["punkte"], list) and all(isinstance(x, list) and len(x) == 2 and all(isinstance(y, str) for y in x) for x in f["punkte"]) for f in v)
+            self.akten = {k: v for k, v in d.items() if heil(v)}
+            self.kaputt = set(d) - set(self.akten)
+        except FileNotFoundError:
+            self.luecke = self.marke.exists()
+        except (OSError, ValueError):
+            self.luecke = True
+        self._schluessel = secrets.token_bytes(32)
+        try:
+            self._schluessel = fern.TOKEN.read_bytes().strip() or self._schluessel
+        except OSError:
+            pass
+
+    def merken(self, akten, jetzt=None):
+        """Hält jede neue Fassung fest. Was fertig oder abgelehnt ist, wird vergessen."""
+        jetzt, anders = jetzt or time.time(), False
+        with self.schloss:
+            verloren = self.luecke
+            for c in akten:
+                L = self.akten.get(c["id"])
+                if c["art"] in ("fertig", "gestoppt"):
+                    anders |= self.akten.pop(c["id"], None) is not None
+                    continue
+                neu = {"zeit": jetzt, "art": c["art"], "titel": self.verdeckt(c["titel"]), "punkte": [[self.verdeckt(k), self.verdeckt(w)] for k, w in c["alles"]]}
+                if not L and (verloren or c["id"] in self.kaputt):
+                    neu["luecke"] = self.pruefung(neu)  # gesperrt, bis unter „Prüfung“ etwas anderes steht als jetzt
+                elif L and "luecke" in L[-1] and self.pruefung(neu) == L[-1]["luecke"]:
+                    neu["luecke"] = L[-1]["luecke"]
+                if L and all(L[-1][k] == neu[k] for k in ("art", "titel", "punkte")):
+                    continue
+                L = [*(L or []), neu]
+                if len(L) > self.FASSUNGEN:  # die erste Vorlage bleibt, an ihr wird gemessen
+                    erste = next((f for f in L if f["art"] == "wartet"), None)
+                    L = L[-self.FASSUNGEN:] if erste is None or erste in L[-self.FASSUNGEN:] else [erste, *L[1 - self.FASSUNGEN:]]
+                self.akten[c["id"]] = L
+                anders = True
+            if anders:
+                try:
+                    json_schreiben(self.datei, self.akten)
+                    if not self.marke.exists():
+                        self.marke.write_text(f"{jetzt:.0f}", encoding="utf-8")
+                except OSError as fehler:
+                    print("History:", fehler)
+            self.luecke = self.luecke and not akten  # was ab jetzt neu dazukommt, ist von Anfang an dabei
+            self.kaputt -= set(self.akten)
+
+    def verdeckt(self, text):
+        """Zugangsdaten durch ein Kennzeichen ersetzt. Gleiches bleibt gleich, zurückrechnen lässt es sich ohne den Schlüssel nicht."""
+        for m in fern.GEHEIM:
+            text = m.sub(lambda t: f"[hidden:{hmac.new(self._schluessel, t[0].encode(), 'sha256').hexdigest()[:12]}]", text)
+        return text
+
+    @staticmethod
+    def maske():
+        """Nummeriert Ausgeblendetes innerhalb eines Vergleichs: [credentials-1], [address-2]."""
+        nummern = {}
+
+        def zeigen(text):
+            def nummer(art, wert):
+                n = nummern.setdefault(art, {})
+                return f"[{art}-{n.setdefault(wert.lower(), len(n) + 1)}]"
+            text = re.sub(r"\[hidden:([0-9a-f]{12})\]", lambda t: nummer("Credentials", t[1]), text)
+            for m in fern.ADRESSE:
+                text = m.sub(lambda t: nummer("Address", t[0]), text)
+            return text
+        return zeigen
+
+    @classmethod
+    def inhalt(cls, f):
+        return [["Title", f["titel"]], *([k, w] for k, w in f["punkte"] if not cls.ABLAUF.match(k))]
+
+    @classmethod
+    def pruefung(cls, f):
+        return "\n".join(w for k, w in f["punkte"] if cls.PRUEFUNG.match(k) and not Entscheidungen.UNFERTIG.match(w))
+
+    @staticmethod
+    def worte(alt, neu):
+        """Wort für Wort: [["=", …], ["-", …], ["+", …]]. Lange gleiche Stücke werden gekürzt, Änderungen nie."""
+        a, b, aus = re.findall(r"\S+\s*", alt), re.findall(r"\S+\s*", neu), []
+        for art, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if art == "equal":
+                g, erstes, letztes = a[i:j], i == 0, j == len(a)
+                if len(g) > 16:
+                    g = [*(g[:6] if not erstes else []), "… ", *(g[-6:] if not letztes else [])]
+                aus.append(["=", "".join(g)])
+            else:
+                aus += [[z, "".join(x)] for z, x in (("-", a[i:j]), ("+", b[k:l])) if x]
+        return aus
+
+    @classmethod
+    def unterschied(cls, alt, neu):
+        """Je geänderter Punkt: Name und Wortlaut mit alt und neu."""
+        a, b = cls.inhalt(alt), cls.inhalt(neu)
+        weg, dazu = list(a), []
+        for x in b:
+            if x in weg:
+                weg.remove(x)
+            else:
+                dazu.append(x)
+        aus, z = [], cls.maske()
+        weg, dazu = [[z(k), z(w)] for k, w in weg], [[z(k), z(w)] for k, w in dazu]
+        for k, w in dazu:
+            vorher = next((x for x in weg if x[0] == k), None)
+            if vorher:
+                weg.remove(vorher)
+            aus.append({"punkt": k, "worte": cls.worte(vorher[1] if vorher else "", w), "art": "anders" if vorher else "neu"})
+        return aus + [{"punkt": k, "worte": [["-", w]], "art": "weg"} for k, w in weg]
+
+    def seit(self, c):
+        """Was sich geändert hat. "warnung" heißt: nach der Prüfung, und seither steht keine neue im Protokoll."""
+        with self.schloss:
+            L = list(self.akten.get(c["id"]) or [])
+        if not L:
+            return {"warnung": True, "seit": "luecke", "zeit": None, "punkte": []}
+        jetzt, geprueft = L[-1], self.pruefung(L[-1])
+        anfang = len(L) - 1
+        while geprueft and anfang and self.pruefung(L[anfang - 1]) == geprueft:
+            anfang -= 1
+        danach = self.unterschied(L[anfang], jetzt)
+        spaet = any(self.inhalt(L[i]) != self.inhalt(L[i - 1]) and (L[i]["zeit"] - L[anfang]["zeit"] > self.NACHTRAG or L[i - 1]["art"] == "wartet") for i in range(anfang + 1, len(L)))
+        if "luecke" in jetzt:
+            return {"warnung": True, "seit": "luecke", "zeit": L[0]["zeit"], "punkte": danach}
+        if danach and spaet:
+            return {"warnung": True, "seit": "pruefung", "zeit": L[anfang]["zeit"], "punkte": danach}
+        # Gemessen wird an der ersten Vorlage: So bleibt jede Änderung sichtbar, auch wenn danach noch etwas anderes geändert wurde
+        vorlage = next((f for f in L[:-1] if f["art"] == "wartet"), None)
+        vorlage = vorlage if vorlage and self.unterschied(vorlage, jetzt) else None
+        basis = vorlage or (L[anfang] if danach else None)
+        return {"warnung": False, "seit": "vorlage" if vorlage else "pruefung", "zeit": basis["zeit"], "neu_geprueft": bool(geprueft and vorlage and self.pruefung(vorlage) != geprueft),
+                "punkte": self.unterschied(basis, jetzt)} if basis else None
+
+
 class Entscheidungen:
     """Deine Antworten auf Anträge: freigeben, ablehnen, nachfragen.
 
@@ -2187,6 +2385,7 @@ class Entscheidungen:
         self.datei = HIER / "decisions.json"
         self.schloss = threading.RLock()
         self.liste = []
+        self.verlauf = Verlauf()
         self.gezeigt = {}  # Befehle, die gerade in Telegram stehen: Prüfsumme -> (gesperrt, gültig bis)
         try:
             self.liste = json.loads(self.datei.read_text(encoding="utf-8"))
@@ -2217,6 +2416,7 @@ class Entscheidungen:
     def anheften(self, akten):
         with self.schloss:
             liste = [dict(e) for e in self.liste]
+        self.verlauf.merken(akten)
         for c in akten:
             e = next((e for e in reversed(liste) if e["id"] == c["id"] and e["status"] != "zurueckgenommen"), None)
             if not e:
@@ -2236,12 +2436,13 @@ class Entscheidungen:
 
     def _vorbehalte(self, akten):
         """Warum du einen Antrag besser noch nicht freigibst: Es liegt ein neuerer Auftrag dazu bereit, du hast gerade einen geschickt,
-        oder der Antrag ist noch nicht fertig. Das ist ein Hinweis. Freigeben kannst du trotzdem, dann aber ausdrücklich."""
+        oder der Antrag ist noch nicht fertig. Das ist ein Hinweis. Freigeben kannst du trotzdem, dann aber ausdrücklich.
+        Eine Ausnahme: Wurde er nach der Prüfung geändert oder lässt sich das nicht vergleichen, ist die Freigabe gesperrt, bis neu geprüft wurde."""
         if not akten:
             return
         seit, jetzt = self._stand_seit(akten), time.time()
         kasten = self.dashboard.briefkasten
-        briefe, geschickt = [(b["titel"], b["text"][:160], b["id"], bool(self.DANACH.search(b["text"]))) for b in kasten._lesen() if not b["sperre"]], kasten.zuletzt()
+        briefe, geschickt = [(b["titel"], kasten.anfang(b["text"]), b["id"], bool(self.DANACH.search(b["text"]))) for b in kasten._lesen() if not b["sperre"]], kasten.zuletzt()
         for c in akten:
             nr = re.compile(rf"{re.escape(c['id'])}(?!\d)|(?<![\d.,:-]){c['id'].rsplit('-', 1)[1]}(?![\d]|[.,:]\d)")
             passend = [(titel, k, danach) for titel, text, k, danach in briefe if nr.search(f"{titel}\n{text}")]
@@ -2255,6 +2456,13 @@ class Entscheidungen:
             zurueck = [str(felder[k]) for k in ("Way back", "Back") if felder.get(k)]
             if zurueck and all(self.UNFERTIG.match(z) for z in zurueck):
                 gruende.append({"art": "unfertig"})
+            try:
+                c["geaendert"] = self.verlauf.seit(c)
+            except Exception as fehler:  # im Zweifel gesperrt, nie still durchgelassen
+                print("History:", type(fehler).__name__, fehler)
+                c["geaendert"] = {"warnung": True, "seit": "luecke", "zeit": None, "punkte": []}
+            if c["geaendert"] and c["geaendert"]["warnung"]:
+                gruende.append({"art": "geaendert", "luecke": c["geaendert"]["seit"] == "luecke"})
             c["vorbehalt"] = gruende
 
     def _stand_seit(self, akten):
@@ -2268,6 +2476,11 @@ class Entscheidungen:
         if neu != bekannt:
             json_schreiben(datei, neu)
         return {k: v[1] for k, v in neu.items()}
+
+    @staticmethod
+    def weg_zeile():
+        """Damit das Team den Weg nicht raten muss. Nur das Datum: Was du vor dem Klick liest, geht genau so raus."""
+        return f"\n\n(Way: dashboard, {datetime.now():%Y-%m-%d}, click under “Your decisions”.)"
 
     @staticmethod
     def text(c, art, zusatz):
@@ -2291,16 +2504,18 @@ class Entscheidungen:
             if not c or c["art"] not in ("wartet", "entschieden"):
                 return {"fehler": "This request is no longer waiting for you."}
             if d.get("probe"):
-                return {"fehler": None, "text": self.text(c, art, zusatz or "…")}
+                return {"fehler": None, "text": self.text(c, art, zusatz or ("…" if art == "frage" else "")) + self.weg_zeile()}
             if c["art"] == "entschieden":
                 return {"fehler": "You have already decided this."}
             if c["stand"] != d.get("stand"):
                 return {"fehler": "The request has just been changed. Read it again."}
+            if art == "ja" and any(g["art"] == "geaendert" for g in c.get("vorbehalt") or []):
+                return {"fehler": "Not reviewed again yet. You can only approve once the new review is in the change log."}
             if art == "ja" and c.get("vorbehalt") and d.get("trotzdem") is not True:
                 return {"fehler": "Something about this request has just changed. Read the note at the top."}
             if art == "frage" and not zusatz:
                 return {"fehler": "Write your question."}
-            n = self.dashboard.gespraech.neu({"text": self.text(c, art, zusatz)}, BEDENKZEIT)
+            n = self.dashboard.gespraech.neu({"text": self.text(c, art, zusatz) + self.weg_zeile()}, BEDENKZEIT)
             if n["fehler"]:
                 return n
             self.liste.append({"id": c["id"], "art": art, "zeit": time.time(), "status": "wartet", "nachricht": n["id"], "stand": c["stand"]})
@@ -2319,9 +2534,32 @@ class Entscheidungen:
         plan = max([int(n) for n in re.findall(r"Plan (?:Fassung|version) (\d+)", voll)], default=None)
         if sicht["adressen"] and not sicht["nur_dashboard"]:
             sicht["hinweis"] += " You can see the full request in the dashboard. What counts is the change log" + (f", plan version {plan}." if plan else ".")
-        return {"id": c["id"], "titel": fern.ausblenden(c["titel"])[0], "klasse": klasse, "fassung": f"{c['stand']}-{hashlib.sha256(voll.encode()).hexdigest()[:16]}",
+        g = c.get("geaendert")
+        if g and g["punkte"] and not sicht["nur_dashboard"]:
+            sicht["hinweis"] += (" Changed since you first saw it: " if g["seit"] == "vorlage" else " Changed since the review: ") + fern.ausblenden(kurz(", ".join(dict.fromkeys(x["punkt"] for x in g["punkte"])), 160))[0] + "."
+        name = (vorhaben_datei()[0].get(c["id"][-3:]) or {}).get("titel")  # der kurze Name aus projects.md
+        knapp = lambda n, *k: fern.knapp(next((w for x in k if (w := feld(felder, x))), ""), n)
+        handy = {"name": fern.knapp(name or c["titel"], 90), "was": knapp(200, "In plain words", "Effect", "Goal", "Subject"), "risiko": knapp(140, "Risk", "Concerns", "Bedenken"),
+                 "zurueck": knapp(120, "Way back", "Back"), "du": knapp(140, "Your part")}
+        fern.kurz_pflicht(sicht, [n for k, n in (("was", "In plain words"), ("risiko", "Risk"), ("zurueck", "Way back"), ("du", "Your part")) if not handy[k]])
+        return {"id": c["id"], "handy": handy, "titel": fern.ausblenden(c["titel"])[0], "klasse": klasse, "fassung": f"{c['stand']}-{hashlib.sha256(voll.encode()).hexdigest()[:16]}",
                 "plan": plan, "wirkung": satz("Effect", "In plain words", "Goal", "Subject"), "auflagen": satz("Conditions", "Conditions/Notes", "Condition"),
                 **sicht, "rest_sekunden": fern.FRIST["kritisch" if klasse == "Critical" else "sonst"], "befehl": None}
+
+    def unstimmig(self, akten):
+        """Laut projects.md wartet etwas auf dich, das Protokoll zeigt aber keinen offenen Antrag. Erst nach zehn Minuten Ruhe, das Team schreibt beide Dateien nacheinander."""
+        ordner = HERMES / "knowledge/it-department"
+        try:
+            ruhig = time.time() - max((ordner / n).stat().st_mtime for n in ("projects.md", "changes.md")) > 600
+        except OSError:
+            return []
+        if not ruhig:
+            return []
+        datei = vorhaben_datei()[0]
+        with self.schloss:
+            eben = {e["id"] for e in self.liste if e["art"] in ("ja", "nein") and e["status"] not in ("fehler", "zurueckgenommen") and time.time() - e["zeit"] < 3600}
+        return [{"nr": c["id"][-3:], "titel": (datei.get(c["id"][-3:]) or {}).get("titel") or c["titel"], "status": kurz(c["status"], 120)} for c in akten
+                if c["art"] == "laeuft" and c["id"] not in eben and vorhaben_spalte((datei.get(c["id"][-3:]) or {}).get("stand")) == "du"][:3]
 
     def fern_offen(self):
         an = fern.lage() == "an"
@@ -2403,10 +2641,31 @@ class Entscheidungen:
         if fern.lage() != "an" or not fern.befehle():
             return 409, {"fehler": "Turned off"}
         streu, sicht = hashlib.sha256(f"{befehl}\n{ordner}".encode()).hexdigest(), fern.ansicht(f"{befehl}\n\nFolder: {ordner}", fern_namen())
+        lesart = self._fern_lesart(d, befehl)
+        fern.kurz_pflicht(sicht, [n for k, n in (("was", "What"), ("warum", "Why")) if not lesart.get("handy", {}).get(k)])
         with self.schloss:
             self.gezeigt = {k: v for k, v in list(self.gezeigt.items())[-99:] if v[1] > time.time() and k != streu}
             self.gezeigt[streu] = (sicht["nur_dashboard"], time.time() + fern.FRIST["kritisch"] + 60)
-        return 200, {"hash": streu, **sicht}
+        return 200, {"hash": streu, **sicht, **lesart}
+
+    def _fern_lesart(self, d, text):
+        """Was das Dashboard aus dem Befehl liest, für die kurze Nachricht am Handy. Fehlt Was oder Warum, gibt es dort keinen Knopf.
+        Dauert die zweite Prüfung länger als sechs Sekunden, gilt der Befehl hier als unklar."""
+        agent, grund = d.get("agent"), d.get("grund")
+        if not isinstance(agent, str) or not re.fullmatch(r"[a-z]{1,20}", agent):
+            return {}
+        faden = ThreadPoolExecutor(max_workers=1)
+        try:
+            p = faden.submit(self.dashboard.genehmigungen._einschaetzen, "default" if agent == "main" else agent, {"befehl": text}).result(timeout=6)
+        except Exception as fehler:
+            print("Telegram, reading:", type(fehler).__name__)
+            p = {"stufe": "unklar"}
+        finally:
+            faden.shutdown(wait=False)
+        # Die beiden Kopfzeilen „# Was:“ und „# Warum:“ sind Pflicht, sie machen einen einfachen Lesebefehl nicht unklar
+        rest = re.sub(r"\A(?:# (?:Was|Warum|What|Why):[^\r\n]*\r?\n)+", "", text)
+        stufe = "liest" if p["stufe"] == "liest" and p.get("einig") and befehl.schlicht(rest) else "unklar" if p["stufe"] == "liest" else p["stufe"]
+        return {"handy": {"stufe": stufe, "was": fern.knapp(p.get("was") or "", 160), "warum": fern.knapp(p.get("warum") or "", 140), "grund": fern.knapp(grund_klartext(grund) if isinstance(grund, str) else "", 200)}}
 
     def fern_befehl(self, d):
         """Ein riskanter Befehl: Hier wird der Code geprüft und die Entscheidung vermerkt.
@@ -2488,12 +2747,14 @@ class Genehmigungen:
         texte = []
         p = befehl.pruefen(e.get("befehl"), (HERMES if agent == "default" else HERMES / "profiles" / agent) / "cache", texte)
         p["sicher"] = p["stufe"] == "liest" and befehl.schlicht(str(e.get("befehl") or ""))
+        p["einig"] = True  # nur für die Anzeige in Telegram: Beide Prüfungen haben geantwortet und widersprechen sich nicht
+        p["einig"] = True  # nur für die Anzeige in Telegram: Beide Prüfungen haben geantwortet und widersprechen sich nicht
         if p["stufe"] == "liest" and texte:
             urteil = self._parser(texte)
             if urteil.startswith("NEIN"):
-                p.update(stufe="unklar", sicher=False, funde=[f"PowerShell itself reads it differently: {urteil[5:65]}"])
+                p.update(stufe="unklar", sicher=False, einig=False, funde=[f"PowerShell itself reads it differently: {urteil[5:65]}"])
             elif urteil != "OK":
-                p["sicher"] = False
+                p["sicher"] = p["einig"] = False
         return p
 
     def _parser(self, texte):
@@ -2980,7 +3241,7 @@ class Dashboard:
         self.aktualisierung = Aktualisierung()
         self.genehmigungen = Genehmigungen(self)
         self.nachreichen = Nachreichen(self)
-        self.bericht_schloss = threading.Lock()
+        self.bericht_schloss, self.ruhe = threading.Lock(), hinweise.Ruhe(HIER / "hints.json")
         self.autostart = None
 
     def lage_fuer_leiter(self):
@@ -3041,6 +3302,59 @@ class Dashboard:
             return {"fehler": "Your message to the Head of IT is still running. Wait until the answer is there."}
         threading.Timer(0.6, lambda: os._exit(0)).start()
         return {"fehler": None}
+
+    def auffaellig(self, akten):
+        """Was von selbst auffallen soll. Nur Hinweise: Angehalten, verschickt oder gestartet wird hier nichts."""
+        jetzt, e, liste = time.time(), self.entscheidungen, []
+        try:
+            liste += hinweise.geparkt(HERMES / "profiles", jetzt)
+        except OSError:
+            pass
+        if hermes_stand()["laeuft"]:
+            zeit = lambda p: p.stat().st_mtime if p.exists() else 0
+            try:
+                ab = float(json.loads((HERMES / "state/gateway.lifecycle.json").read_text(encoding="utf-8"))["start_time"])
+            except (OSError, ValueError, KeyError, TypeError):
+                ab = 0
+            with e.schloss:
+                entschieden = [dict(x) for x in e.liste]
+            g = self.gespraech
+            liste += hinweise.stillstand(akten, entschieden, self._agenten, jetzt, ab, zeit(HERMES / "knowledge/it-department/changes.md"), bool(g.warten or g.lauf and g.lauf["status"] == "laeuft"))
+        k = self.kostenlage()
+        if k["stufe"]:
+            liste.append({"id": f"kosten:{datetime.now():%Y-%m-%d}", "art": "kosten", **k})
+        return [h for h in liste if h["id"] not in self.ruhe.weg]
+
+    def kostenlage(self):
+        grenze = einstellung("kostengrenze")
+        return hinweise.kosten({tag: {a: sum(w.values()) for a, w in je.items()} for tag, je in list(self.agenten.kasse.tage.items())},
+                               grenze=grenze if isinstance(grenze, (int, float)) and not isinstance(grenze, bool) and grenze > 0 else None)
+
+    def hinweis_weg(self, d):
+        k = d.get("id")
+        if not isinstance(k, str) or not re.fullmatch(r"(?:geparkt|still|kosten):[\w:.-]{1,80}", k):
+            return {"fehler": "Request not understood"}
+        try:
+            self.ruhe.setzen(k, json_schreiben)
+        except OSError as fehler:
+            return {"fehler": f"That could not be saved: {fehler}"}
+        self._fertig = (0, b"{}")
+        return {"fehler": None}
+
+    def kostengrenze(self, d):
+        """Ein eigenes Tageslimit, freiwillig. Leer heißt: Das Dashboard richtet sich nach dem, was üblich ist."""
+        w = d.get("betrag")
+        if w is not None and (not isinstance(w, (int, float)) or isinstance(w, bool) or not .1 <= w <= 10000):
+            return {"fehler": "Enter an amount between 0.10 and 10,000 dollars, or leave the field empty."}
+        try:
+            einstellung_setzen("kostengrenze", w)
+        except (OSError, ValueError) as fehler:
+            return {"fehler": f"That could not be saved: {fehler}"}
+        self._fertig = (0, b"{}")
+        return {"fehler": None}
+
+    def problem(self, _):
+        return {"fehler": None, "teile": hinweise.problem(VERSION, HIER, HERMES, hermes_stand(), len(self.agenten.speicher))}
 
     def besetzt(self):
         return bool(self.gespraech.lauf and self.gespraech.lauf["status"] == "laeuft" or self.gespraech.warten)
@@ -3105,11 +3419,14 @@ class Dashboard:
                     a.update(zustand="arbeitet", taetigkeit="is answering you", seit=lauf["zeit"])
         self.genehmigungen.verbergen(agenten)
         self._agenten = agenten
+        akten = self.entscheidungen.anheften(aenderungen())
         return {
+            "unstimmig": self.entscheidungen.unstimmig(akten),
+            "hinweise": self.auffaellig(akten),
             "version": VERSION, "zeit": time.time(), "hermes": hermes_stand(), "agenten": agenten, "post": post,
             "aktivitaet": aktivitaet(zeiten), "systeme": self.systeme(), "pc": self.rechner.werte,
             "ereignisse": ereignisse,
-            "aenderungen": [{k: v for k, v in c.items() if k not in ("alles", "klartext")} for c in self.entscheidungen.anheften(aenderungen())], "offen": self.auftraege.anheften(offene_punkte(), post),
+            "aenderungen": [{k: v for k, v in c.items() if k not in ("alles", "klartext")} for c in akten], "offen": self.auftraege.anheften(offene_punkte(), post),
             "kosten": self.agenten.kasse.stand(), "sammlung": self.sammlung(agenten),
             "zugang": {"autostart": self.autostart, "genehmigen": bool(self.genehmigungen.bereit), "telegram": fern.lage()},
             "briefe": self.briefkasten.stand(), "kennenlernen": kennenlernen_offen(), "update": self.aktualisierung.stand(),
@@ -3285,7 +3602,7 @@ class Dashboard:
         self.als_json()
         tage = {"1": 1, "7": 7, "30": 30}.get(frage.get("tage"), 1)
         with self.schloss:
-            return self.agenten.kasse.ki(tage)
+            return {"lage": self.kostenlage(), **self.agenten.kasse.ki(tage)}
 
     def technik(self, frage):
         verlauf = {"pc": MESSWERTE.lesen("pc")}
@@ -3838,6 +4155,7 @@ def handler(dashboard, port):
                 "/api/fernfreigabe": dashboard.fern_aus, "/api/firma-name": dashboard.firma_name, "/api/mitarbeiter-name": dashboard.mitarbeiter_name, "/api/erfolg": dashboard.erfolge.melden, "/api/foto": dashboard.foto, "/api/sender-neu": dashboard.sender_neu, "/api/sender-weg": dashboard.sender_weg,
                 "/api/smart-freigaben": smart_freigaben,
                 "/api/anfrage": dashboard.genehmigungen.lesen, "/api/genehmigen": lambda d: dashboard.genehmigungen.antworten(d, self.client_address[0]), "/api/erlaubnis-weg": dashboard.genehmigungen.erlaubnis_weg, "/api/stunde": dashboard.genehmigungen.stunde_setzen,
+                "/api/hinweis-weg": dashboard.hinweis_weg, "/api/kostengrenze": dashboard.kostengrenze, "/api/problem": dashboard.problem,
                 "/api/autostart": dashboard.autostart_setzen, "/api/beenden": dashboard.beenden, "/api/sprache": dashboard.sprache,
                 "/api/update": lambda d: dashboard.aktualisierung.einspielen(d, dashboard.besetzt()), "/api/update-suchen": dashboard.aktualisierung.suchen, "/api/update-suche": dashboard.aktualisierung.setzen,
             }.get(self.path)
@@ -3891,6 +4209,14 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = not WINDOWS  # unter Windows sonst zwei Server auf einem Port
     request_queue_size = 64
     schutz = None
+
+    def handle_error(self, request, client_address):
+        """Browser zu, Handy im Ruhezustand: Das ist kein Fehler und steht deshalb in einer Zeile. Alles andere wie immer ganz."""
+        fehler = sys.exc_info()[1]
+        if isinstance(fehler, ConnectionError):
+            vermerken(f"Connection closed by the browser ({type(fehler).__name__})")
+        else:
+            super().handle_error(request, client_address)
 
     def zertifikat_neu(self):
         ip = eigene_adresse()

@@ -13,6 +13,7 @@ Regeln:
 - Einen Knopf zum Freigeben gibt es nur, wenn das Dashboard ausdrücklich `nur_dashboard: false` sagt und jedes Stück
   vorher zugestellt wurde. Fehlt ein Feld oder antwortet das Dashboard nicht, gibt es keinen.
 - Der Code steht nie im Protokoll, nie in einer Datei und erreicht keinen Agenten. Protokolliert werden Nummer, Prüfsumme, Ergebnis.
+- Ganz oben steht das Wichtigste in wenigen Zeilen. Der ganze Antrag und der ganze Befehl kommen weiter vollständig mit, zugeklappt: Ein Tipp öffnet sie.
 - Alles läuft nacheinander in einem Thread. Hook und Knopf legen nur Aufgaben in die Schlange, das Gateway wartet nie darauf.
 """
 from __future__ import annotations
@@ -54,6 +55,8 @@ RUHE = 20              # ein Antrag muss so lange unverändert sein, bevor er ve
 KNOPF = re.compile(r"ent:(ja|nein|frage|neu|zur):([0-9a-f]{32})")
 CODE = re.compile(r"\s*(\d{3})\s?(\d{3})\s*")
 VERDECKT = re.compile(r"\*{3}|\[?redacted\]?", re.I)   # Hermes hat selbst schon etwas ausgeblendet
+LESART = {"liest": "✅ Only reads, changes nothing.", "ablage": "✅ Only reads and puts the result into its working folder.", "aendert": "🔴 Can change or delete something.",
+          "unklar": "🟡 The dashboard cannot say for sure what it does."}
 NAMEN = {"main": "Leo (Head of IT)", "default": "Leo (Head of IT)", "pc": "Piper (PC)", "onprem": "Owen (On-prem)", "network": "Noah (Network)",
          "security": "Sam (Security)", "compliance": "Connie (Compliance)", "cloud": "Chloe (Cloud)", "docs": "Daisy (Docs)"}
 
@@ -179,8 +182,33 @@ def _antwortfeld(hinweis: str):
         return None
 
 
-def _sende(text: str, knoepfe=None, antwort: str = "") -> int | None:
-    m = _tg("send_message", text=text[:4096], **({"message_thread_id": THEMA} if THEMA else {}), reply_markup=_antwortfeld(antwort) if antwort else _tasten(knoepfe))
+def _breite(text: str) -> int:
+    """Telegram zählt in UTF-16, ein Zeichen wie 🔔 zählt dort doppelt."""
+    return len(text.encode("utf-16-le")) // 2
+
+
+# Das Wort vor dem Doppelpunkt am Zeilenanfang wird fett: „What:“, „Your part:“. Uhrzeiten nicht
+FETT = re.compile(r"^[^\w\n]{0,4}([^\W\d_][^:.!?\n]{0,38}:(?=\s|$))", re.M)
+
+
+def _auszeichnung(oben: str, unten: str):
+    """Begriffe oben fett, der untere Teil als aufklappbares Zitat. Der Text bleibt reiner Text, nichts darin wird als Formatierung gelesen."""
+    try:
+        from telegram import MessageEntity
+        fett = [MessageEntity(type="bold", offset=_breite(oben[:m.start(1)]), length=_breite(m[1])) for m in FETT.finditer(oben)]
+        return (fett + ([MessageEntity(type="expandable_blockquote", offset=_breite(oben), length=_breite(unten))] if unten else [])) or None
+    except Exception as f:
+        _log("Formatting: %s" % type(f).__name__)
+        return None
+
+
+def _sende(text: str, knoepfe=None, antwort: str = "", unten: str = "", leise: bool = False) -> int | None:
+    """unten: kommt vollständig mit, aber zugeklappt. leise: ohne Ton, für die Stücke vor der eigentlichen Nachricht."""
+    if _breite(text + unten) > 4096:   # nie still kürzen: Ein Knopf setzt voraus, dass alles angekommen ist
+        _log("Message too long, not sent")
+        return None
+    m = _tg("send_message", text=text + unten, **({"message_thread_id": THEMA} if THEMA else {}), reply_markup=_antwortfeld(antwort) if antwort else _tasten(knoepfe),
+            entities=_auszeichnung(text, unten), **({"disable_notification": True} if leise else {}))
     return getattr(m, "message_id", None)
 
 
@@ -208,8 +236,9 @@ def _uhr(t: float) -> str:
 def _verschicken(stuecke, knoepfe) -> list:
     """Alle Stücke der Reihe nach, Knöpfe nur am letzten. Fehlt eines, wird alles zurückgenommen: kein Knopf ohne ganzen Text."""
     ids = []
-    for i, text in enumerate(stuecke):
-        m = _sende(text, knoepfe if i == len(stuecke) - 1 else None)
+    for i, (oben, unten) in enumerate(stuecke):
+        letztes = i == len(stuecke) - 1
+        m = _sende(oben, knoepfe if letztes else None, unten=unten, leise=not letztes)
         if not m:
             _loesche(ids)
             return []
@@ -217,6 +246,19 @@ def _verschicken(stuecke, knoepfe) -> list:
         if i < len(stuecke) - 1:   # nach dem letzten nicht warten: Dort hängen schon die Knöpfe
             time.sleep(1.1)
     return ids
+
+
+def _anordnen(kurz: str, titel: str, teile) -> list:
+    """Das Kurze mit den Knöpfen steht immer zuletzt, also unten im Chat. Passt alles in eine Nachricht, ist es nur eine."""
+    if len(teile) == 1 and _breite(kurz) + _breite(teile[0]) < 4000:
+        return [(kurz + "\n\n" + titel + ":\n", teile[0])]
+    return [("%s, part %d of %d:\n" % (titel, i + 1, len(teile)), t) for i, t in enumerate(teile)] + [(kurz, "")]
+
+
+def _zeilen(d, *felder) -> str:
+    """„Name: Text“ je Zeile, nur was da ist."""
+    d = d if isinstance(d, dict) else {}
+    return "\n\n".join("%s: %s" % (name, d[k][:260]) for k, name in felder if isinstance(d.get(k), str) and d[k].strip())
 
 
 # ------------------------------------------------------------------ Anträge
@@ -230,20 +272,19 @@ def _antrag_senden(a: dict) -> None:
     teile = a.get("text_teile") if isinstance(a.get("text_teile"), list) and all(isinstance(t, str) for t in a["text_teile"]) else []
     darf = a.get("nur_dashboard") is False and isinstance(a.get("ausgeblendet"), bool) and bool(teile)
     nonce, bis = secrets.token_hex(16), time.time() + frist
-    kopf = "Your decision: %s\n%s\n\nClass %s%s, valid until %s" % (
-        nr, str(a.get("titel") or "")[:400], "Critical" if kritisch else a["klasse"], ", plan version %s" % a["plan"] if a.get("plan") else "", _uhr(bis))
-    if a.get("wirkung"):
-        kopf += "\n\nEffect: " + str(a["wirkung"])[:700]
-    if a.get("auflagen"):
-        kopf += "\n\nConditions: " + str(a["auflagen"])[:700]
-    stuecke = [kopf] + (["Part %d of %d\n\n%s" % (i + 1, len(teile), t) for i, t in enumerate(teile)] if kritisch and darf else [])
-    ende = str(a.get("hinweis") or "") or ("" if darf else "Approval only in the dashboard. Look at it there.")
-    if not kritisch and darf and not a.get("hinweis"):
-        ende = "You can see the whole request in the dashboard."
-    if ende and len(stuecke[-1]) + len(ende) < 4000:
-        stuecke[-1] += "\n\n" + ende
-    elif ende:
-        stuecke.append(ende)
+    handy = a.get("handy") if isinstance(a.get("handy"), dict) else {}
+    kurz = "🔔 Your decision: %s\n%s\n\n%s%s · until %s" % (
+        nr, str(handy.get("name") or a.get("titel") or "")[:200], "Critical" if kritisch else a["klasse"], " · plan %s" % a["plan"] if a.get("plan") else "", _uhr(bis))
+    punkte = _zeilen(handy, ("was", "What"), ("risiko", "Risk"), ("zurueck", "Way back"), ("du", "Your part")) or _zeilen({"w": str(a.get("wirkung") or "")[:260]}, ("w", "What"))
+    if punkte:
+        kurz += "\n\n" + punkte
+    kurz += "\n\n" + (str(a.get("hinweis") or "") or ("" if darf else "Approval only in the dashboard. Look at it there."))
+    kurz = kurz.rstrip()
+    if kritisch and darf:   # der ganze Antrag
+        stuecke = _anordnen(kurz, "Whole request", teile)
+    else:
+        mehr = "\n\n".join(x for x in ("Effect: " + str(a["wirkung"])[:700] if a.get("wirkung") else "", "Conditions: " + str(a["auflagen"])[:700] if a.get("auflagen") else "", "You can see the whole request in the dashboard.") if x)
+        stuecke = [(kurz + "\n\nDetails:\n", mehr)]
     knoepfe = [[("Approve", "ent:ja:" + nonce)] if darf else [], [("Reject", "ent:nein:" + nonce)] + ([("Ask back", "ent:frage:" + nonce)] if not kritisch else [])]
     ids = _verschicken(stuecke, [z for z in knoepfe if z])
     _z["antraege"][nr] = {"nonce": nonce, "fassung": fassung, "bis": bis, "ids": ids, "offen": bool(ids), "darf": darf, "zeit": time.time(), "stand": "offen" if ids else "fehler"}
@@ -320,24 +361,24 @@ def _streu(befehl: str, ordner: str) -> str:
 def _befehl_senden(rid: str, sitzung: str, befehl: str, grund: str, ordner: str, bis: float | None = None) -> None:
     wer = _wer((sitzung.split(":") + ["", ""])[1])
     nonce, bis = secrets.token_hex(16), bis or time.time() + FRIST_BEFEHL
-    status, a = _dashboard("POST", "/api/entscheidung-anzeige", {"befehl": befehl, "verzeichnis": ordner}) if befehl.strip() else (0, {})
+    status, a = _dashboard("POST", "/api/entscheidung-anzeige", {"befehl": befehl, "verzeichnis": ordner, "agent": (sitzung.split(":") + ["", ""])[1], "grund": grund}) if befehl.strip() else (0, {})
     teile = a.get("text_teile")
     gut = status == 200 and a.get("hash") == _streu(befehl, ordner) and isinstance(teile, list) and bool(teile) and all(isinstance(t, str) for t in teile)
     darf = gut and a.get("nur_dashboard") is False and isinstance(a.get("ausgeblendet"), bool) and not VERDECKT.search(befehl)
-    kopf = "%s wants to run a risky command.\nIn Telegram until %s, after that only in the dashboard. Nothing happens without an answer." % (wer, _uhr(bis))
+    kopf, ende = "⚠️ %s asks: May I run this?" % wer, "\n\nIn Telegram until %s, after that only in the dashboard. Nothing happens without an answer." % _uhr(bis)
     if not gut:
-        stuecke, knoepfe = [kopf + "\n\nCannot be displayed. Please decide in the dashboard."], None
+        stuecke, knoepfe = [(kopf + "\n\nCannot be displayed. Please decide in the dashboard." + ende, "")], None
     else:
-        # Auch die Begründung geht durch das Dashboard, sie kann aus dem Befehl zitieren
-        s2, g = _dashboard("POST", "/api/entscheidung-anzeige", {"befehl": grund, "verzeichnis": "unknown"}) if grund.strip() else (0, {})
-        if s2 == 200 and g.get("nur_dashboard") is False:
-            kopf += "\n\nReason given by Hermes: " + "".join(g["text_teile"]).replace("\n\nFolder: unknown", "")[:600]
-        stuecke = [kopf] + ["Part %d of %d\n\n%s" % (i + 1, len(teile), t) if len(teile) > 1 else t for i, t in enumerate(teile)]
+        handy = a.get("handy") if isinstance(a.get("handy"), dict) else {}
+        kurz = kopf + "\n\n" + LESART.get(handy.get("stufe"), LESART["unklar"])
+        punkte = _zeilen(handy, ("was", "What, says the agent"), ("warum", "Why, says the agent"), ("grund", "Hermes says"))
+        kurz += ("\n\n" + punkte if punkte else "") + ende
         hinweis = str(a.get("hinweis") or "")
         if not darf and not a.get("nur_dashboard"):
             hinweis = "Hermes has hidden something in the command. Approval only in the dashboard. Look at it there."
         if hinweis:
-            stuecke.append(hinweis)
+            kurz += "\n\n" + hinweis
+        stuecke = _anordnen(kurz, "Whole command", teile)
         knoepfe = [([("Allow once", "ent:ja:" + nonce)] if darf else []) + [("Reject", "ent:nein:" + nonce)]]
     ids = _verschicken(stuecke, knoepfe)
     _z["befehle"][rid] = {"nonce": nonce, "hash": _streu(befehl, ordner), "sitzung": sitzung, "wer": wer, "bis": bis, "ids": ids, "offen": bool(ids), "darf": darf,
@@ -358,7 +399,8 @@ def _befehle() -> None:
                 _frage = None
             _loesche(e["ids"])
             e.update(offen=False, ids=[], stand="zu")
-            _sende("The command from %s is no longer waiting. Nothing was allowed in Telegram." % e["wer"])
+            if time.time() >= e["bis"] - 5:   # niemand hat geantwortet. Sonst ist es im Dashboard entschieden, dann verschwindet die Frage einfach
+                _sende("Too late: The command from %s has expired in Telegram. Nothing was allowed." % e["wer"])
             _sichern()
     for rid in [r for r in _zuerst if r not in da]:
         del _zuerst[rid]
@@ -419,10 +461,10 @@ def _knopf(was: str, nonce: str) -> None:
     if _frage:
         _loesche(_frage["ids"])
     if was == "frage":
-        ids, bis = [_sende("%s: Now write your question as the next message here. You don't need a code for that." % k, antwort="Your question back")], time.time() + FRAGE_ZEIT
+        ids, bis = [_sende("%s: Write your question now. No code needed." % k, antwort="Your question back")], time.time() + FRAGE_ZEIT
     else:
         tat = ("freigeben" if was == "ja" else "ablehnen") if art == "antraege" else ("allow once" if was == "ja" else "ablehnen")
-        ids, bis = [_sende("%s %s: Now send the 6-digit code “IT-Approval” from your authenticator app. You have two minutes." % (k if art == "antraege" else "Command from " + e["wer"], tat), antwort="Code from IT-Approval")], time.time() + CODE_ZEIT
+        ids, bis = [_sende("%s %s?\nNow send the code “IT-Approval” from your authenticator app. You have two minutes." % (k if art == "antraege" else "Command from " + e["wer"], tat), antwort="Code from IT-Approval")], time.time() + CODE_ZEIT
     _frage = {"nonce": nonce, "was": was, "bis": bis, "ids": [i for i in ids if i]}
 
 
@@ -440,7 +482,7 @@ def _code(message_id, code: str) -> None:
         _log("Deleting: no")
     f = _frage
     if not f or f["was"] == "frage" or time.time() > f["bis"]:
-        _sende("Nothing is waiting for a code right now. Tap Approve or Reject first. The code was not passed on to anyone.")
+        _sende("Nothing is waiting for a code right now. Tap a button first. The code was not passed on to anyone.")
         return
     art, k, e = _finde(f["nonce"])
     if not e or not e.get("offen") or time.time() > e["bis"]:
@@ -462,7 +504,7 @@ def _code(message_id, code: str) -> None:
     del code
     fehler = str(d.get("fehler") or "")
     if status == 409 and fehler == "Wrong code":
-        _meldung("The code was wrong or already used. Wait for the next one and send it again.")
+        _meldung("Code wrong or already used. Wait for the next one.")
         return
     _loesche(f["ids"])
     _frage = None
