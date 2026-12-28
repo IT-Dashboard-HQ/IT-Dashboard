@@ -7,12 +7,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 
 ## [Unreleased]
 
-### Added
+## [1.1.2] - 2026-12-28
+
+Please update soon. In some cases a request was shown to you incomplete.
+
+### Security
+- "Whole request" now shows every line of a request. Points in bold, such as a risk, sentences without a heading and text blocks were missing. In Telegram they were always there
+- If any line of a request changes while you are reading it, your approval no longer counts and you see the new text first. Before, changes in the missing lines went unnoticed
+
+### Fixed
+- A request also shows up when the team adds something after "waiting for approval" in its heading, for example "Plan version 2"
+
+### Changed
 - "Better not approve yet" now shows the next steps in order. "Open the job" stands out, "Reject" and "Approve anyway" step back
 - A job can say that it comes after the approval: put `When: after the approval` on a line of its own. The request then shows the right order instead of a warning
 - "Allowed without asking" shows since when a command is allowed
-
-### Changed
 - "Stop approvals in Telegram" needs two clicks, so one wrong click no longer switches it off
 - Everything the dashboard writes to the Head of IT by itself now starts with "Not an approval, not a decision"
 - After the first start, only results that are finished from then on are passed on
@@ -84,7 +93,8 @@ Only if the user has to do something. In German: ### Vor dem Update
 ### Removed
 -->
 
-[Unreleased]: ../../compare/v1.1.1...HEAD
+[Unreleased]: ../../compare/v1.1.2...HEAD
+[1.1.2]: ../../releases/tag/v1.1.2
 [1.1.1]: ../../releases/tag/v1.1.1
 [1.1.0]: ../../releases/tag/v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0

@@ -46,7 +46,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 HERMES = Path(os.environ.get("DASHBOARD_HERMES", HIER.parent))
 WINDOWS = os.name == "nt"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 UNSICHTBAR = 0x08000000 if WINDOWS else 0  # kein Konsolenfenster
 sys.path.insert(0, str(HIER))  # Start mit -I nimmt den eigenen Ordner nicht in den Suchpfad auf
 import login as zugang  # noqa: E402
@@ -829,21 +829,46 @@ def feldname(name):
     return name
 
 
+# „Goal: …“, „**Risk/Concerns:** …“, „**Done**: …“ oder „**Your part: …**“
+FELD = re.compile(r"^(?:([A-ZÄÖÜ][^:]{1,80}):|\*\*([^:*]{1,80})(?::\*\*|\*\*:|:(?=\s)))\s*(.+)$")
+OFFENE_FREIGABE = re.compile(r"wartet auf (?:\w+ ){0,3}(?:freigabe|entscheidung)\b|wait(?:s|ing) for (?:[\w']+ ){0,3}(?:approval|decision)\b", re.I)
+WEITER = re.compile(r"(?<!nicht )\bfreigegeben\b|umgesetzt|umsetzung|abgenommen|abgeschlossen|erledigt|fertig|abgelehnt|zurückge|abgebrochen|\bruht\b|\bläuft\b|entwurf|überholt"
+                    r"|(?<!not )(?<!not yet )\bapproved\b|carried out|signed off|completed|\bdone\b|finished|rejected|withdrawn|on hold|postponed|cancelled|in progress|\bdraft\b|superseded|outdated", re.I)
+
+
+def feld(felder, name):
+    """Der Punkt mit diesem Namen, sonst der erste, der so anfängt: „Risk“ findet auch „Risk/Concerns“."""
+    return felder.get(name) or next((w for k, w in felder.items() if re.match(rf"{re.escape(name)}\b", k)), "")
+
+
+def status_stelle(teile):
+    """Wo in der Überschrift der Status steht, sonst ganz am Ende. Hängt das Team nach „waiting for approval“ noch etwas an, etwa „Plan version 2“,
+    gilt der Antrag weiter als wartend. Nennt der Rest einen späteren Schritt, zählt das Ende. 0: keiner da."""
+    for i in range(len(teile) - 2, 0, -1):
+        if OFFENE_FREIGABE.match(teile[i]) and not any(WEITER.search(x) for x in teile[i + 1:]):
+            return i
+    return len(teile) - 1 if len(teile) > 1 else 0
+
+
 def aenderungen():
     try:
         zeilen = (HERMES / "knowledge/it-department/changes.md").read_text(encoding="utf-8").splitlines()
     except OSError:
         return []
-    liste, im_block = [], False
+    liste, im_block, an = [], False, False
     for zeile in zeilen:
+        if an and zeile.strip() and (im_block or not re.match(r"#{1,3}\s", zeile)):
+            liste[-1]["roh"].append(zeile)
         if zeile.startswith("```"):
             im_block = not im_block
         elif im_block:
-            continue
+            if an and zeile.strip():
+                liste[-1]["alles"].append(["Text block", kurz(zeile, 6000)])
         elif m := re.match(r"^###\s+(CHG-\d{4}-\d+)\s*(.*)$", zeile):
             teile = [t.strip() for t in m.group(2).split("·") if t.strip()]
-            status = teile[-1] if len(teile) > 1 else ""
-            titel = " ".join(teile[:-1]) if len(teile) > 1 else (teile[0] if teile else "")
+            wo = status_stelle(teile)
+            status = teile[wo] if wo else ""
+            titel = " ".join(teile[:wo]) if wo else (teile[0] if teile else "")
             klein = status.lower()
             if wartet_auf_freigabe(m.group(2).lower(), klein):
                 art = "wartet"
@@ -853,19 +878,22 @@ def aenderungen():
                 art = "gestoppt"
             else:
                 art = "laeuft"
-            liste.append({"id": m.group(1), "titel": kurz(titel, 200), "status": status, "art": art, "felder": {}, "alles": []})
-        elif zeile.startswith("#"):
-            continue
-        elif liste and (m := re.match(r"^([A-ZÄÖÜ][^:]{1,40}):\s*(.+)$", zeile)):
-            feld = feldname(m.group(1))
-            liste[-1]["alles"].append([feld, kurz(m.group(2), 2500)])
-            if feld in ("Date", "Class", "Review", "Goal", "Approval", "Done", "Sign-off"):
-                liste[-1]["felder"][feld] = kurz(m.group(2), 300)
+            liste.append({"id": m.group(1), "titel": kurz(titel, 200), "status": status, "art": art, "felder": {}, "alles": [], "roh": []})
+            an = True
+        elif re.match(r"#{1,3}\s", zeile):
+            an = False
+        elif an and (m := FELD.match(zeile)):
+            name = feldname(kurz(m.group(1) or m.group(2), 90))
+            liste[-1]["alles"].append([name, kurz(m.group(3), 6000)])
+            if name in ("Date", "Class", "Review", "Goal", "Approval", "Done", "Sign-off"):
+                liste[-1]["felder"][name] = kurz(m.group(3), 300)
+        elif an and kurz(zeile, 6000):  # kein Feld, aber Teil des Antrags: Was nicht dasteht, kannst du nicht lesen
+            liste[-1]["alles"].append(["Also", kurz(zeile, 6000)])
     fassungen = kurzfassungen()
     for c in liste:
         felder = dict(c["alles"])
-        c["stand"] = hashlib.sha1(json.dumps([c["titel"], c["status"], c["alles"]], ensure_ascii=False).encode()).hexdigest()[:16]
-        eigen = {ziel: felder[name] for ziel, name in KLARTEXT.items() if felder.get(name)}
+        c["stand"] = hashlib.sha1(json.dumps([c["titel"], c["status"], c.pop("roh")], ensure_ascii=False).encode()).hexdigest()[:16]
+        eigen = {ziel: x for ziel, name in KLARTEXT.items() if (x := feld(felder, name))}
         fertig = fassungen.get(c["id"])
         if "was" in eigen:  # das Team hat selbst eine Kurzfassung geschrieben
             c["klartext"] = eigen
@@ -893,7 +921,7 @@ def antrag_voll(kennung):
     for z in text.splitlines():
         if z.startswith("```"):
             im_block = not im_block
-        elif not im_block and z.startswith("#"):
+        elif not im_block and re.match(r"#{1,3}\s", z):
             an = bool(re.match(rf"^###\s+{re.escape(kennung)}(?!\d)", z))
         if an:
             zeilen.append(z)
@@ -2287,7 +2315,7 @@ class Entscheidungen:
         angabe = c["felder"].get("Class", "").lower()  # im Zweifel die strengere
         klasse = "Critical" if re.search("kritisch|critical", angabe) or not re.search("normal|klein|small", angabe) else "Normal" if "normal" in angabe else "Small"
         felder = dict(c["alles"])
-        satz = lambda *n: next((kurz(fern.ausblenden(felder[k])[0], 600) for k in n if felder.get(k)), "")
+        satz = lambda *n: next((kurz(fern.ausblenden(w)[0], 600) for k in n if (w := feld(felder, k))), "")
         plan = max([int(n) for n in re.findall(r"Plan (?:Fassung|version) (\d+)", voll)], default=None)
         if sicht["adressen"] and not sicht["nur_dashboard"]:
             sicht["hinweis"] += " You can see the full request in the dashboard. What counts is the change log" + (f", plan version {plan}." if plan else ".")

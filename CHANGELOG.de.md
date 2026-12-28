@@ -4,12 +4,21 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 
 ## [Unveröffentlicht]
 
-### Neu
+## [1.1.2] - 2026-12-28
+
+Bitte bald aktualisieren. In manchen Fällen wurde dir ein Antrag unvollständig angezeigt.
+
+### Sicherheit
+- „Ganzer Antrag“ zeigt jetzt jede Zeile eines Antrags. Fett geschriebene Punkte wie ein Risiko, Sätze ohne Überschrift und Textblöcke fehlten. In Telegram standen sie immer da
+- Ändert sich irgendeine Zeile, während du den Antrag liest, gilt deine Freigabe nicht mehr und du siehst zuerst den neuen Text. Bisher blieben Änderungen in den fehlenden Zeilen unbemerkt
+
+### Behoben
+- Ein Antrag erscheint auch dann, wenn das Team in der Überschrift nach „wartet auf Freigabe“ noch etwas anhängt, zum Beispiel „Plan Fassung 2“
+
+### Geändert
 - „Besser noch nicht freigeben“ zeigt jetzt die nächsten Schritte der Reihe nach. „Auftrag öffnen“ fällt auf, „Ablehnen“ und „Trotzdem freigeben“ treten zurück
 - Ein Auftrag kann sagen, dass er erst nach der Freigabe dran ist, mit einer eigenen Zeile `Wann: nach der Freigabe`. Der Antrag zeigt dann die richtige Reihenfolge statt einer Warnung
 - „Ohne Rückfrage erlaubt“ zeigt, seit wann ein Befehl erlaubt ist
-
-### Geändert
 - „Freigaben in Telegram stoppen“ braucht zwei Klicks, ein Fehlklick schaltet nichts mehr ab
 - Alles, was das Dashboard von selbst an den IT-Leiter schreibt, beginnt mit „Keine Freigabe, keine Entscheidung“
 - Nach dem ersten Start werden nur Ergebnisse nachgereicht, die ab dann fertig werden
@@ -67,7 +76,8 @@ Erste öffentliche Version.
 - Das Team hat genau acht feste Rollen
 - Höchstens 200 Geräte mit je einem geprüften Dienst
 
-[Unveröffentlicht]: ../../compare/v1.1.1...HEAD
+[Unveröffentlicht]: ../../compare/v1.1.2...HEAD
+[1.1.2]: ../../releases/tag/v1.1.2
 [1.1.1]: ../../releases/tag/v1.1.1
 [1.1.0]: ../../releases/tag/v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0
