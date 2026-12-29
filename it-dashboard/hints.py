@@ -118,34 +118,60 @@ def sauber(text):
     return re.sub(r"(?<!\d)\d{7,}(?!\d)", "[number]", text)
 
 
-def letzte_zeilen(datei, muster=None, hoechstens=20, nie=None):
-    """Das Ende eines Protokolls, höchstens 400 KB davon werden gelesen."""
+# Woher eine Fehlerzeile im eigenen Protokoll stammen kann. In den Text kommt nur, was sicher eine Fehlermeldung des Programms ist. Alles andere bleibt draußen:
+# Briefe mit ihrem Betreff, Freigaben, Anmeldungen, Ausgaben von Hermes und jede Zeile, die hier niemand kennt
+STELLEN = (r"Instructions after the update|Genehmigung antworten|Telegram-Schlüssel|Answer permission|Genehmigung lesen|Telegram approval|"
+           r"Telegram, reading|Telegram-Freigabe|Read permission|Verschlüsselung|Erreichbarkeit|Genehmigungen|Weekly report|Wochenbericht|"
+           r"Reachability|Telegram key|Update check|Briefkasten|Certificate|Genehmigung|Nachreichen|Permissions|Encryption|Passing on|Permission|"
+           r"Zertifikat|Autostart|Changelog|Messwerte|Aufträge|Readings|Auftrag|History|Update|Inbox|Stand|State|Chat|Jobs|Ping|Job")  # je nach Sprache steht das englische oder das deutsche Wort im Protokoll
+ART = r"(?:\[(?:WinError|Errno) -?\d+\]|(?:[a-z_]+\.)*[A-Z]\w*(?:Error|Exception|Expired|Timeout|Refused|Reset)\b)"
+EIGENER = re.compile(rf"(?:(?:{STELLEN}):|/api/[a-z-]+) {ART}")
+SCHLUSS = re.compile(rf"{ART}(?::|$)")
+HERMES_ZEILE = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d+ (?:ERROR|CRITICAL) (?:\[[\w-]+\] )?[\w.]+: ")
+
+
+def knapp(zeile):
+    """Eine Fehlermeldung ohne das, was sie zitiert: In Anführungszeichen und Klammern können ein Dateiname, ein Betreff oder eine Nachricht stehen."""
+    zeile = re.sub(r"'[^']*(?:'|$)|\"[^\"]*(?:\"|$)|„[^“]*(?:“|$)|“[^”]*(?:”|$)|\{.*", lambda m: m[0] if re.fullmatch(r"['\"]\w{1,30}['\"]", m[0]) else "[…]", zeile)
+    return zeile if len(zeile) <= 160 else zeile[:159] + "…"
+
+
+def fehlerzeilen(datei, anfang, hoechstens=20):
+    """Die letzten Fehler aus einem Protokoll, höchstens 400 KB davon werden gelesen. Ein Traceback gilt nur in seiner genauen Form, die erste fremde Zeile beendet ihn."""
     try:
         with datei.open("rb") as f:
             f.seek(max(0, datei.stat().st_size - 400_000))
             zeilen = f.read().decode("utf-8", "replace").splitlines()
     except OSError:
         return ""
-    aus, folge = deque(maxlen=hoechstens), False
+    aus, spur, stelle = deque(maxlen=hoechstens), False, False
     for z in zeilen:
-        treffer = not muster or bool(muster.search(z))
-        folge = "Traceback (most recent" in z or folge and (z.startswith((" ", "\t")) or not z.strip())
-        if (treffer or folge) and not (nie and nie.search(z)) and z.strip(" \t~^"):  # ohne die Zeilen, die nur unterstreichen
-            aus.append(z[:300])
-    return "\n".join(aus).strip()
-
-
-FEHLER = re.compile(r"error|exception|traceback|fehler|failed|not readable", re.I)
-# Mit Uhrzeit am Anfang steht dort nur, was jemand getan hat: Briefe mit ihrem Betreff, Freigaben, Anmeldungen. Ein Betreff kann selbst „Fehler“ enthalten
-VERMERK = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d ")
-HERMES_FEHLER = re.compile(r" (?:ERROR|CRITICAL) |^\w+(?:Error|Exception)\b")
+        if z == "Traceback (most recent call last):":
+            spur, stelle = True, False
+            aus.append(z)
+        elif spur and re.fullmatch(r'  File "[^"]+", line \d+, in [\w<>.]+', z):
+            stelle = True
+            aus.append(z)
+        elif spur and stelle and re.match(r"    \S", z):  # die eine Zeile Programm zu dieser Stelle, danach nur noch Unterstreichung
+            stelle = False
+            if z.strip(" ~^"):
+                aus.append(z[:200])
+        elif spur and z.startswith("    ") and not z.strip(" ~^"):
+            continue
+        elif spur and SCHLUSS.match(z):
+            spur = False
+            aus.append(knapp(z))
+        else:
+            spur = False
+            if anfang.match(z):
+                aus.append(knapp(z))
+    return "\n".join(aus)
 
 
 def problem(version, hier, hermes, stand, profile):
     """Die Angaben zum Ankreuzen. Vorausgewählt ist nichts. Gelesen wird erst, wenn du das Fenster öffnest."""
-    # Aus dem Protokoll des Dashboards nur Fehler, nie die Zeilen über Briefe und Anmeldungen
-    eigene = letzte_zeilen(hier / "dashboard.log", FEHLER, nie=VERMERK)
-    fremd = letzte_zeilen(hermes / "logs/errors.log", HERMES_FEHLER, 8)
+    eigene = fehlerzeilen(hier / "dashboard.log", EIGENER)
+    fremd = fehlerzeilen(hermes / "logs/errors.log", HERMES_ZEILE, 8)
     ja = lambda x: "is connected" if x == "connected" else x or "not set up"
     teile = [
         {"id": "version", "titel": "Version of the dashboard", "text": f"IT-Dashboard {version}"},
