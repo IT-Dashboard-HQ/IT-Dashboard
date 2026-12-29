@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<script>if (top === self) location.replace("./")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="namen" content="">
+<title>IT-Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23182038' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23ff5d8f' d='M2 3h5v4H2z'/%3E%3Cpath fill='%233fa9ff' d='M9 3h5v4H9z'/%3E%3Cpath fill='%234fdc8c' d='M2 9h5v4H2z'/%3E%3Cpath fill='%23ffc145' d='M9 9h5v4H9z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="dashboard.css">
+<style>#radio{display:none!important}</style>
+</head>
+<body>
+<canvas id="welt" tabindex="-1" aria-label="Pixel world: the company grounds, your office and the IT department"></canvas>
+<div id="schleier"></div>
+<div id="lagen"></div>
+<header id="kopf"></header>
+<section id="chat" aria-label="Chat"></section>
+<aside id="zentrale" aria-label="Your office"></aside>
+<section id="radio" class="feld" aria-label="Radio"></section>
+<aside id="firmenfeld" aria-label="Company"></aside>
+<aside id="links" aria-label="Tasks"></aside>
+<aside id="rechts" aria-label="Operations"></aside>
+<section id="ablauf" class="seite" aria-label="Timeline" hidden></section>
+<section id="technik" class="seite" aria-label="Devices" hidden></section>
+<section id="ki" class="seite" aria-label="AI and costs" hidden></section>
+<section id="aenderungen" class="seite" aria-label="Projects" hidden></section>
+<section id="karte" class="feld" hidden></section>
+<div id="ziel" hidden></div>
+<p id="meldung" role="status" hidden></p>
+<p id="start">Setting up the office …</p>
+<script src="demo.js"></script>
+<script src="dashboard.js" defer></script>
+</body>
+</html>

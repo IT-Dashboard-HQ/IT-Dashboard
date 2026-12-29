@@ -6,6 +6,8 @@
 
 ![Ein Rundgang durch das Dashboard: Chat, Ablauf, Antrag, Geräte, Vorhaben, Kosten, Team, Claude, Einstellungen und Installer](docs/images/tour.webp)
 
+**[Live-Demo im Browser ausprobieren](https://it-dashboard-hq.github.io/IT-Dashboard/de/demo/)**, ohne Installation und ohne Anmeldung.
+
 **[Website mit dem ganzen Video](https://it-dashboard-hq.github.io/IT-Dashboard/de/)** (85 Sekunden, auf Englisch, ohne Ton). Alle gezeigten Daten sind erfunden.
 
 Das IT-Dashboard läuft auf deinem eigenen Computer und baut auf [Hermes Agent](https://github.com/NousResearch/hermes-agent) auf.
