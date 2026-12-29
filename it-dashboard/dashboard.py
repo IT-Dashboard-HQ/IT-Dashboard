@@ -4365,7 +4365,7 @@ def main():
     server.verschluesselung_starten()
     dashboard.starten()
     print(f"Dashboard running: {seite}")
-    print("To quit: use View in the dashboard, or close this window.")
+    print("To quit: use Settings in the dashboard, or close this window.")
     if args.browser:
         webbrowser.open(seite)
     try:

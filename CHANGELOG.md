@@ -17,7 +17,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 ### Added
 - "Nothing is moving here": a note if work you approved stands still, for example after a restart of Hermes, or if an agent is parked. One click prepares the message to the head of IT
 - "Today compared" under "AI and costs": the dashboard learns what a normal day costs and tells you when today gets much more expensive. Nothing to set up. Your own daily limit is optional. It only warns, it stops nothing
-- "Report a problem" under "View": you tick what may be included, see exactly what goes out, and the form on GitHub opens already filled in. What becomes public stands right above the buttons
+- "Report a problem" under "Settings": you tick what may be included, see exactly what goes out, and the form on GitHub opens already filled in. What becomes public stands right above the buttons
 - Jobs show where they come from if the text says so (`Origin: …`), and bold text is shown bold
 - A note if your projects say something is waiting for you, but there is no request
 - "Copy" on every message of the head of IT
@@ -27,11 +27,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 - Messages in Telegram are short and easy to read: the important points at the top in bold, the whole request or command folded in below. Questions you answered in the dashboard disappear silently
 - The head of IT structures longer messages with short titles. Long paragraphs are shown sentence by sentence
 - Setup asks only for the AI provider and the model, no longer for everything else in Hermes. It says clearly that the team needs a provider, asks again if you skipped it in Hermes and ends calmly if you have none yet
+- "View" at the top right is now called "Settings" and sorted by topic
 - "Warning" in red only for real warnings, no longer for words inside a command
 
 ### Fixed
 - Results that arrive late are still passed on correctly after a second restart
 - A closed browser window no longer leaves a long error in the log
+- On a phone all pages and the settings can be reached again. Before, they stuck out of the screen on the right
 
 ## [1.1.2] - 2026-12-28
 

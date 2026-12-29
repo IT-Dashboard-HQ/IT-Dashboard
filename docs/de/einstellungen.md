@@ -2,9 +2,11 @@
 
 Du musst für nichts davon eine Datei bearbeiten.
 
-## Ansicht (oben rechts)
+## Das Menü (oben rechts)
 
-Gilt für den Browser, in dem du gerade bist.
+Darstellung, Büroleben und Ton gelten für den Browser, in dem du gerade bist. Was unter „Dashboard“ steht, gilt für das ganze Programm, manches davon siehst du nur an diesem Computer.
+
+### Darstellung
 
 | Einstellung | Wirkung |
 |---|---|
@@ -12,26 +14,43 @@ Gilt für den Browser, in dem du gerade bist.
 | Felder | Größe der Textfelder |
 | Felder durchsichtig | Das Büro scheint durch |
 | Leuchten und Spiegelungen | Schöner, aber anstrengender. **Ruckelt es, zuerst das ausschalten** |
-| Bewegtes Büro | Ausgeschaltet steht das Bild fast still und braucht kaum Rechenleistung |
-| Pausenwitze | Erfundene Sprüche im Pausenraum |
-| Kater und Dekoration | Das Tier und der Schmuck |
-| Ton bei Rückfragen | Klingelt, wenn jemand dein OK braucht |
-| Bürogeräusche | Mit eigenem Regler, zu Beginn stumm |
-| Windows-Hinweis dazu | Meldung, auch wenn das Fenster verdeckt ist |
 | Kinomodus | Nur das Büro, Ende mit `Esc` |
 | Kamera zurücksetzen | Zurück zur Ausgangsansicht |
-| Ohne Rückfrage erlaubt | Zeigt, was ohne Frage laufen darf, und nimmt es auf Wunsch zurück. Hier schaltest du auch „Eine Stunde lang nicht mehr fragen“ ein, zu Beginn ist das aus |
-| Problem melden | Sammelt, was beim Suchen eines Fehlers hilft. Du hakst jede Angabe selbst an |
 
-## Programm (nur an diesem Computer)
+### Büroleben
 
 | Einstellung | Wirkung |
 |---|---|
+| Bewegtes Büro | Ausgeschaltet steht das Bild fast still und braucht kaum Rechenleistung |
+| Pausenwitze | Erfundene Sprüche im Pausenraum |
+| Kater und Dekoration | Das Tier und der Schmuck |
+
+### Ton und Hinweise
+
+| Einstellung | Wirkung |
+|---|---|
+| Ton bei Rückfragen | Klingelt, wenn jemand dein OK braucht |
+| Bürogeräusche | Mit eigenem Regler, zu Beginn stumm |
+| Windows-Hinweis dazu | Meldung, auch wenn das Fenster verdeckt ist |
+
+### Freigaben und Zugang
+
+| Einstellung | Wirkung |
+|---|---|
+| Ohne Rückfrage erlaubt | Zeigt, was ohne Frage laufen darf, und nimmt es auf Wunsch zurück. Hier schaltest du auch „Eine Stunde lang nicht mehr fragen“ ein, zu Beginn ist das aus |
+| Passwort und Anmeldung | Öffnet eine eigene Seite, siehe unten |
+| Freigaben in Telegram stoppen | Not-Aus. Wieder einschalten geht nur am Computer |
+| Abmelden | Beendet die Sitzung in diesem Browser |
+
+### Dashboard
+
+| Einstellung | Wirkung |
+|---|---|
+| Problem melden | Sammelt, was beim Suchen eines Fehlers hilft. Du hakst jede Angabe selbst an |
+| Version, Täglich nach Updates sehen | Siehe [Versionen und Updates](versionen.md) |
 | Mit Windows starten | Startet das Dashboard bei der Windows-Anmeldung |
 | English | Stellt die Sprache um. Das Dashboard startet neu, und du meldest dich wieder an. Nutzt du Freigaben in Telegram, starte auch Hermes neu |
 | Dashboard beenden | Schaltet es ganz aus |
-| Freigaben in Telegram stoppen | Not-Aus. Wieder einschalten geht nur am Computer |
-| Abmelden | Beendet die Sitzung in diesem Browser |
 
 ## Passwort und Anmeldung
 

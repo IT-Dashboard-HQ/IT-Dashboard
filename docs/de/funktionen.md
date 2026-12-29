@@ -24,7 +24,7 @@ Alles, was das Dashboard kann, nach Seiten sortiert. Umschalten geht oben oder m
 - **Chat** mit dem IT-Leiter. Neue Nachrichten bleiben beim ersten Lesen offen, später schrumpfen sie auf das Wichtige. Gelbes Feld: dein Teil. Blaues Feld: eine Frage, mit Antworten zum Anklicken. Darunter steht, wer gerade arbeitet. Dazu Mitlesen beim Team, Telegram-Verlauf
 - **Deine Entscheidungen:** Anträge in Klartext, dahinter der ganze Wortlaut. Freigeben, ablehnen oder nachfragen, sechs Sekunden zum Zurücknehmen
 - **Riskante Befehle:** was der Befehl macht und warum, vom Dashboard geprüft: liest nur, kann etwas ändern oder unklar. Das ganze Skript ist einen Klick entfernt
-- **Ohne Rückfrage erlaubt:** unter **Ansicht**. Was du vorab erlaubt hast, mit einem Klick zum Zurücknehmen, und was Hermes selbst durchgelassen hat
+- **Ohne Rückfrage erlaubt:** unter **Einstellungen**. Was du vorab erlaubt hast, mit einem Klick zum Zurücknehmen, und was Hermes selbst durchgelassen hat
 - **Lage:** einmal am Tag ein kurzer Bericht, was seit deinem letzten Besuch war
 - **Noch nicht:** Ein Antrag, der überholt oder nicht fertig ist, sagt das und erinnert dich nicht mehr
 - **Nach der Prüfung geändert:** Ändert sich ein Antrag, nachdem Security und Compliance ihn angesehen haben, siehst du Wort für Wort, was anders ist. Freigeben geht erst, wenn neu geprüft wurde. Zugangsdaten und Adressen sind im Vergleich ausgeblendet
@@ -78,7 +78,7 @@ Alles, was das Dashboard kann, nach Seiten sortiert. Umschalten geht oben oder m
 
 - **Balken, Ton und Windows-Hinweis**, wenn jemand dein OK braucht, mit Restzeit
 - **Wochenbericht** als PDF, freitags ab 16 Uhr
-- **Problem melden:** unter **Ansicht**. Du wählst, was dabei ist, und siehst genau, was rausgeht. Das Formular auf GitHub öffnet sich ausgefüllt, abschicken tust du es dort
+- **Problem melden:** unter **Einstellungen**. Du wählst, was dabei ist, und siehst genau, was rausgeht. Das Formular auf GitHub öffnet sich ausgefüllt, abschicken tust du es dort
 - **Freigaben in Telegram** mit eigenem Code und Not-Aus. Oben das Wichtigste, darunter zugeklappt der ganze Antrag
 - **Anmeldung** mit Passwort, wahlweise Code, Rettungscodes, Liste der letzten Anmeldungen
 - **Handy-Zugriff** im eigenen Netz, verschlüsselt

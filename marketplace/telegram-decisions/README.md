@@ -8,7 +8,7 @@ Your IT-Dashboard asks before it changes anything sensitive. This plugin brings 
 
 1. Connect Telegram in Hermes and put your own Telegram ID first in the allow list.
 2. Run `hermes plugins install telegram-decisions` and restart Hermes.
-3. On the computer, open the dashboard: **View**, **Password and login**, **Approvals in Telegram**, **Set up**.
+3. On the computer, open the dashboard: **Settings**, **Password and login**, **Approvals in Telegram**, **Set up**.
 
 IT-Dashboard already ships its own version of this plugin. That one can also decide on risky commands. Use either one, not both.
 

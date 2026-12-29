@@ -4,14 +4,14 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: "Easiest way: in the dashboard under **View**, **Report a problem**. It fills in this form for you. German is fine too. **This page is public: no passwords, codes, keys or addresses from your network.**"
+      value: "Easiest way: in the dashboard under **Settings**, **Report a problem**. It fills in this form for you. German is fine too. **This page is public: no passwords, codes, keys or addresses from your network.**"
   - type: textarea
     id: what
     attributes: { label: "What happened, and what did you expect?", description: "Paste the text from the dashboard here, or describe it in your own words." }
     validations: { required: true }
   - type: input
     id: version
-    attributes: { label: "Version", description: "Only if it is not in the text above. You find it under View.", placeholder: "1.2.0" }
+    attributes: { label: "Version", description: "Only if it is not in the text above. You find it under Settings.", placeholder: "1.2.0" }
   - type: textarea
     id: steps
     attributes: { label: "How can we reproduce it? (optional)", placeholder: "1. …\n2. …" }

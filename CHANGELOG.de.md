@@ -14,7 +14,7 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 ### Neu
 - „Hier geht nichts weiter“: ein Hinweis, wenn freigegebene Arbeit liegen bleibt, zum Beispiel nach einem Neustart von Hermes, oder wenn ein Agent angehalten ist. Ein Klick bereitet die Nachricht an den IT-Leiter vor
 - „Heute im Vergleich“ unter „KI und Kosten“: Das Dashboard lernt, was ein normaler Tag kostet, und meldet sich, wenn es heute deutlich mehr wird. Einstellen musst du nichts, ein eigenes Tageslimit ist freiwillig. Es warnt nur und hält nichts an
-- „Problem melden“ unter „Ansicht“: Du hakst an, was dabei sein darf, siehst genau, was rausgeht, und das Formular auf GitHub öffnet sich fertig ausgefüllt. Was dabei öffentlich wird, steht direkt über den Knöpfen
+- „Problem melden“ unter „Einstellungen“: Du hakst an, was dabei sein darf, siehst genau, was rausgeht, und das Formular auf GitHub öffnet sich fertig ausgefüllt. Was dabei öffentlich wird, steht direkt über den Knöpfen
 - Aufträge zeigen, woher sie kommen, wenn es im Text steht (`Herkunft: …`), und Fettes ist fett
 - Ein Hinweis, wenn laut Vorhaben etwas auf dich wartet, es aber keinen Antrag gibt
 - „Kopieren“ an jeder Nachricht des IT-Leiters
@@ -24,11 +24,13 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 - Nachrichten in Telegram sind kurz und gut lesbar: oben fett das Wichtigste, darunter zugeklappt der ganze Antrag oder Befehl. Fragen, die du im Dashboard beantwortet hast, verschwinden still
 - Der IT-Leiter gliedert längere Nachrichten mit kurzen Titeln. Lange Absätze stehen Satz für Satz untereinander
 - Die Einrichtung fragt nur noch nach KI-Anbieter und Modell, nicht mehr nach allem anderen in Hermes. Sie sagt klar, dass das Team einen Anbieter braucht, fragt noch einmal nach, wenn du ihn in Hermes übersprungen hast, und endet ruhig, wenn du noch keinen hast
+- „Ansicht“ oben rechts heißt jetzt „Einstellungen“ und ist nach Themen sortiert
 - Rot steht „Achtung“ nur noch bei echten Warnungen, nicht mehr bei Wörtern in einem Befehl
 
 ### Behoben
 - Ergebnisse, die spät eintreffen, werden auch nach einem zweiten Neustart richtig nachgereicht
 - Ein geschlossenes Browserfenster hinterlässt keinen langen Fehler mehr im Protokoll
+- Am Handy sind alle Seiten und die Einstellungen erreichbar. Bisher ragten sie rechts aus dem Bild
 
 ## [1.1.2] - 2026-12-28
 

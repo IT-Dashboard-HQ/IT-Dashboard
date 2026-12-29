@@ -73,7 +73,7 @@ Unter **IT-Abteilung** siehst du dabei zu, unter **Ablauf** steht jeder Schritt.
 
 ## 6. Handy verbinden (optional)
 
-Am Computer: **Ansicht**, **Passwort und Anmeldung**, **Handy verbinden**. Dort stehen ein Bild zum Scannen und die Anleitung für Android und iPhone. Beim ersten Mal warnt der Browser, das ist normal.
+Am Computer: **Einstellungen**, **Passwort und Anmeldung**, **Handy verbinden**. Dort stehen ein Bild zum Scannen und die Anleitung für Android und iPhone. Beim ersten Mal warnt der Browser, das ist normal.
 
 **Vergleich den Fingerabdruck**, bevor du das Zertifikat installierst. Das Handy muss im selben WLAN sein.
 
@@ -83,7 +83,7 @@ Am Computer: **Ansicht**, **Passwort und Anmeldung**, **Handy verbinden**. Dort 
 
 1. In der Hermes-App: **Messaging**, **Telegram**, „Create with QR“.
 2. Eingabeaufforderung öffnen, `hermes plugins enable telegram-decisions` ausführen und Hermes neu starten. Das Plugin war beim Herunterladen dabei.
-3. Am Computer: **Ansicht**, **Passwort und Anmeldung**, **Freigaben in Telegram**, **Einrichten**. Scann das Bild. In deiner App entsteht der Eintrag „IT-Freigabe“.
+3. Am Computer: **Einstellungen**, **Passwort und Anmeldung**, **Freigaben in Telegram**, **Einrichten**. Scann das Bild. In deiner App entsteht der Eintrag „IT-Freigabe“.
 4. Probier es mit einem Testantrag aus: Lehn ihn ab und schick zuerst absichtlich einen falschen Code.
 5. **Riskante Befehle in Telegram** schaltest du erst danach ein.
 

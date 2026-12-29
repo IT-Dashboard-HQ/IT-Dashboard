@@ -26,7 +26,7 @@ Everything the dashboard can do, page by page. Switch pages at the top or with t
 - **Chat** with the head of IT. New messages stay open while you read them, later they shrink to what matters. Yellow box: your part. Blue box: a question, with answers to click. Below it you see who is working right now. Read along with the team, Telegram history
 - **Your decisions:** requests in plain language with the full wording behind them. Approve, reject or ask back, with six seconds to undo
 - **Risky commands:** what the command does and why, checked by the dashboard: only reads, can change something, or unclear. The full script is one click away
-- **Allowed without asking:** under **View**. What you allowed beforehand, with one click to withdraw it, and what Hermes let through by itself
+- **Allowed without asking:** under **Settings**. What you allowed beforehand, with one click to withdraw it, and what Hermes let through by itself
 - **Briefing:** once a day, a short report on what happened since your last visit
 - **Not yet:** a request that has been overtaken or is not finished says so and stops reminding you
 - **Changed after the review:** if a request changes after Security and Compliance have looked at it, you see word for word what is different. You can only approve once it has been reviewed again. Credentials and addresses are hidden in the comparison
@@ -86,7 +86,7 @@ Everything the dashboard can do, page by page. Switch pages at the top or with t
 
 - **Banner, sound and Windows notification** when someone needs your OK, with the time left
 - **Weekly report** as PDF, Fridays from 4 pm
-- **Report a problem:** under **View**. You choose what to include and see exactly what goes out. The form on GitHub opens already filled in, you send it there
+- **Report a problem:** under **Settings**. You choose what to include and see exactly what goes out. The form on GitHub opens already filled in, you send it there
 - **Approvals in Telegram** with their own code and an emergency stop. Short at the top, the whole request folded in below
 - **Login** with password, optional code, recovery codes, list of recent logins
 - **Phone access** in your own network, encrypted

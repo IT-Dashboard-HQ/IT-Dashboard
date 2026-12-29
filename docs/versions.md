@@ -30,7 +30,7 @@ Either way the file is checked first and everything that is replaced is backed u
 
 **Instructions of the agents:** Agents that still have the instructions they came with get the new ones, with a backup. If you or your team changed them, they stay as they are, and the dashboard names those agents.
 
-**Looking for new versions:** Once a day the dashboard asks GitHub for the newest version number. Nothing about you is sent, GitHub only sees your internet address, as with any web page. Nothing is downloaded or changed without your click. You can switch it off under **View**, **Look for new versions daily**.
+**Looking for new versions:** Once a day the dashboard asks GitHub for the newest version number. Nothing about you is sent, GitHub only sees your internet address, as with any web page. Nothing is downloaded or changed without your click. You can switch it off under **Settings**, **Look for new versions daily**.
 
 **Back to the old version:** run `"Update dashboard.cmd" --undo` in a command prompt.
 

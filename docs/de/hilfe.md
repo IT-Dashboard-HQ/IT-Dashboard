@@ -4,7 +4,7 @@
 
 1. Drück im Browser `Strg + F5`.
 2. Prüf, ob Hermes läuft. Oben im Dashboard steht „Hermes-Dienst läuft“.
-3. Beende das Dashboard unter **Ansicht** und starte es neu.
+3. Beende das Dashboard unter **Einstellungen** und starte es neu.
 
 ## Starten und Anmelden
 
@@ -48,7 +48,7 @@
 
 ## Es ruckelt
 
-Unter **Ansicht** „Leuchten und Spiegelungen“ ausschalten, dann „Pixel“ gröber stellen. Im Browser muss die Hardwarebeschleunigung an sein.
+Unter **Einstellungen** „Leuchten und Spiegelungen“ ausschalten, dann „Pixel“ gröber stellen. Im Browser muss die Hardwarebeschleunigung an sein.
 
 ## Alles sichern, umziehen, entfernen
 
@@ -57,4 +57,4 @@ Unter **Ansicht** „Leuchten und Spiegelungen“ ausschalten, dann „Pixel“ 
 
 ## Nichts davon hilft?
 
-Klick auf **Ansicht**, **Problem melden**. Beschreib es, hak an, was dabei sein darf, dann öffnet sich das Formular auf GitHub fertig ausgefüllt. Startet das Dashboard nicht: [fehler melden](../../../../issues/new/choose). Bitte ohne Passwörter, Codes und Adressen.
+Klick auf **Einstellungen**, **Problem melden**. Beschreib es, hak an, was dabei sein darf, dann öffnet sich das Formular auf GitHub fertig ausgefüllt. Startet das Dashboard nicht: [fehler melden](../../../../issues/new/choose). Bitte ohne Passwörter, Codes und Adressen.

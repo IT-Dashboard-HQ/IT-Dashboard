@@ -75,7 +75,7 @@ Watch them under **IT department**. **Timeline** lists every step.
 
 ## 6. Connect your phone (optional)
 
-On the computer: **View**, **Password and login**, **Connect phone**. You will find a picture to scan and instructions for Android and iPhone. The browser warns you the first time, which is normal.
+On the computer: **Settings**, **Password and login**, **Connect phone**. You will find a picture to scan and instructions for Android and iPhone. The browser warns you the first time, which is normal.
 
 **Compare the fingerprint** before you install the certificate. The phone must be in the same Wi-Fi.
 
@@ -85,7 +85,7 @@ On the computer: **View**, **Password and login**, **Connect phone**. You will f
 
 1. In the Hermes app: **Messaging**, **Telegram**, "Create with QR".
 2. Open a command prompt, run `hermes plugins enable telegram-decisions` and restart Hermes. The plugin came with the download.
-3. On the computer: **View**, **Password and login**, **Approvals in Telegram**, **Set up**. Scan the picture. Your app gets a new entry for approvals.
+3. On the computer: **Settings**, **Password and login**, **Approvals in Telegram**, **Set up**. Scan the picture. Your app gets a new entry for approvals.
 4. Try it with a test request: reject it, and send a wrong code on purpose first.
 5. Switch on **Risky commands in Telegram** only after that.
 

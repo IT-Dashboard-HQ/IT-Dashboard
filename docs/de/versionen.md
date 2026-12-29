@@ -28,7 +28,7 @@ Auf beiden Wegen wird die Datei zuerst geprüft und alles gesichert, was ersetzt
 
 **Anweisungen der Agenten:** Wer noch die mitgelieferten Anweisungen hat, bekommt die neuen, mit Sicherung. Hast du oder dein Team sie geändert, bleiben sie, und das Dashboard nennt diese Agenten.
 
-**Nach neuen Versionen sehen:** Einmal am Tag fragt das Dashboard bei GitHub nach der neuesten Versionsnummer. Über dich wird nichts gesendet, GitHub sieht nur deine Internetadresse, wie bei jeder Webseite. Ohne deinen Klick wird nichts geladen oder geändert. Abschalten kannst du es unter **Ansicht**, **Täglich nach Updates sehen**.
+**Nach neuen Versionen sehen:** Einmal am Tag fragt das Dashboard bei GitHub nach der neuesten Versionsnummer. Über dich wird nichts gesendet, GitHub sieht nur deine Internetadresse, wie bei jeder Webseite. Ohne deinen Klick wird nichts geladen oder geändert. Abschalten kannst du es unter **Einstellungen**, **Täglich nach Updates sehen**.
 
 **Zurück zur alten Version:** `"Update dashboard.cmd" --undo` in der Eingabeaufforderung ausführen.
 

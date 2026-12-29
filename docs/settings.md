@@ -4,9 +4,11 @@
 
 You don't have to edit a file for any of this.
 
-## View (top right)
+## The menu (top right)
 
-Applies to the browser you are using.
+Display, office life and sound apply to the browser you are using. Everything under "Dashboard" applies to the whole program, and some of it only shows up on this computer.
+
+### Display
 
 | Setting | Effect |
 |---|---|
@@ -14,26 +16,43 @@ Applies to the browser you are using.
 | Panels | Size of the text panels |
 | Transparent panels | The office shows through |
 | Glow and reflections | Prettier but more demanding. **If it stutters, switch this off first** |
-| Moving office | Switched off, the picture almost stands still and needs hardly any computing power |
-| Break-room jokes | Made-up lines in the break room |
-| Cat and decoration | The pet and the ornaments |
-| Sound for questions | Rings when someone needs your OK |
-| Office sounds | With its own slider, muted at first |
-| Windows notification | Also when the window is hidden |
 | Cinema mode | Only the office, leave with `Esc` |
 | Reset camera | Back to the starting view |
-| Allowed without asking | Shows what may run without a question, and lets you withdraw it. Here you can also switch on "For one hour, don't ask again", which is off at first |
-| Report a problem | Collects what helps us find a bug. You tick each item yourself |
 
-## Program (only on this computer)
+### Office life
 
 | Setting | Effect |
 |---|---|
+| Moving office | Switched off, the picture almost stands still and needs hardly any computing power |
+| Break-room jokes | Made-up lines in the break room |
+| Cat and decoration | The pet and the ornaments |
+
+### Sound and notifications
+
+| Setting | Effect |
+|---|---|
+| Sound for questions | Rings when someone needs your OK |
+| Office sounds | With its own slider, muted at first |
+| Windows notification | Also when the window is hidden |
+
+### Approvals and login
+
+| Setting | Effect |
+|---|---|
+| Allowed without asking | Shows what may run without a question, and lets you withdraw it. Here you can also switch on "For one hour, don't ask again", which is off at first |
+| Password and login | Opens its own page, see below |
+| Stop approvals in Telegram | Emergency stop. Can be switched on again only on the computer |
+| Sign out | Ends the session in this browser |
+
+### Dashboard
+
+| Setting | Effect |
+|---|---|
+| Report a problem | Collects what helps us find a bug. You tick each item yourself |
+| Version, Look for new versions daily | See [Versions and updates](versions.md) |
 | Start with Windows | Starts the dashboard when you sign in to Windows |
 | Deutsch | Switches the language. The dashboard restarts and you sign in again. Restart Hermes too if you use Telegram approvals |
 | Quit dashboard | Turns it off completely |
-| Stop approvals in Telegram | Emergency stop. Can be switched on again only on the computer |
-| Sign out | Ends the session in this browser |
 
 ## Password and login
 

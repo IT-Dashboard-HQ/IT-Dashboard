@@ -6,7 +6,7 @@
 
 1. Press `Ctrl + F5` in the browser.
 2. Check that Hermes is running. The top of the dashboard says "Hermes service running".
-3. Quit the dashboard under **View** and start it again.
+3. Quit the dashboard under **Settings** and start it again.
 
 ## Starting and signing in
 
@@ -50,7 +50,7 @@
 
 ## It stutters
 
-Switch off "Glow and reflections" under **View**, then set "Pixels" coarser. Hardware acceleration must be on in the browser.
+Switch off "Glow and reflections" under **Settings**, then set "Pixels" coarser. Hardware acceleration must be on in the browser.
 
 ## Back up, move, remove
 
@@ -59,4 +59,4 @@ Switch off "Glow and reflections" under **View**, then set "Pixels" coarser. Har
 
 ## None of this helps?
 
-Click **View**, **Report a problem**. Describe it, tick what may be included, and the form on GitHub opens already filled in. If the dashboard does not start: [report a bug](../../../issues/new/choose). Without passwords, codes or addresses, please.
+Click **Settings**, **Report a problem**. Describe it, tick what may be included, and the form on GitHub opens already filled in. If the dashboard does not start: [report a bug](../../../issues/new/choose). Without passwords, codes or addresses, please.
