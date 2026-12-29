@@ -22,7 +22,7 @@ def bauen():
         aus[quelle] = js
         t = (VON / "index.html").read_text(encoding="utf-8")
         if sprache == "de":
-            t = t.replace('<html lang="en">', '<html lang="de">')
+            t = t.replace('<html lang="en">', '<html lang="de">').replace("Setting up the office …", "Das Büro wird eingerichtet …")
         t, n = re.subn(r'<script[^>]*src="dashboard\.js"[^>]*></script>', f'<script src="demo.js"></script>\n<script src="{quelle}" defer></script>', t)
         t, m = re.subn(r'<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{POLITIK}">\n<meta name="robots" content="noindex">\n'
                        f'<script>if (top === self) location.replace("{"./" if sprache == "en" else "../de/demo/"}")</script>', t, count=1)

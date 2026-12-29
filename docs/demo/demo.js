@@ -14,6 +14,16 @@
     f19: "**In short:** You can still start each of the three programs yourself. Nothing is deleted.\n\nThe backup keeps starting by itself, as before.\n\n**Your part:** Please decide on request 019.",
     f3: "**In short:** Security and Compliance are reviewing the new version right now. I'll report back as soon as both are done.\n\nNothing for you to do."
   };
+  /* No 3D graphics in this browser: say so and show a picture instead of loading forever */
+  const flaeche = document.createElement("canvas"), kann = (() => { try { return !!flaeche.getContext("webgl2"); } catch { return false; } })();
+  if (!kann) {
+    const start = document.getElementById("start"), kasten = document.createElement("div"), bild = document.createElement("img"), satz = document.createElement("p");
+    kasten.style.cssText = "position:fixed;inset:0;z-index:99;background:#0b1024;color:#eef2ff;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:18px;box-sizing:border-box;font:500 18px/1.5 Saira,sans-serif;text-align:center";
+    satz.style.cssText = "margin:0;max-width:640px"; satz.textContent = DE ? "Dein Browser zeigt gerade keine 3D-Grafik, deshalb läuft die Demo hier nicht. Schalte in den Einstellungen die Grafikbeschleunigung ein oder nimm einen anderen Browser. So sieht es aus:" : "Your browser is not showing 3D graphics right now, so the demo can't run here. Turn on graphics acceleration in the settings or try another browser. This is what it looks like:";
+    bild.src = DE ? "../images/de/company.jpg" : "../images/company.jpg"; bild.alt = ""; bild.style.cssText = "max-width:min(960px,100%);max-height:65vh;height:auto";
+    kasten.append(satz, bild); if (start) start.hidden = true; document.body.append(kasten); return;
+  }
+  flaeche.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
   /* The clock: every visit starts on 13 April 2027 at 10:24, in the visitor's own time zone */
   const ECHT = Date, BASIS = ECHT.UTC(2027, 3, 13, 10, 24) / 1000, ZONE = new ECHT(2027, 3, 13, 10, 24).getTime() / 1000 - BASIS;
   let vor = null; const uhr = () => (BASIS + ZONE) * 1000 + (vor === null ? 9000 : 9000 + performance.now() - vor);
