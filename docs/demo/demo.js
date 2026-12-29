@@ -95,6 +95,13 @@
     const [weg, frage] = String(u).split("?"); if (!weg.startsWith("/")) return wahr(u, o); if (!D) { D = await daten; wann[0] = marken()[0] + ZONE; melden(); }
     const p = weg.replace("/api/", ""), a = o && o.method === "POST" ? schicken(p, JSON.parse(o.body || "{}")) : holen(p, new URLSearchParams(frage || "")); return new Response(JSON.stringify(a), { status: 200, headers: { "Content-Type": "application/json" } });
   };
+  /* The button in the yellow bar: close what is open, then open this request */
+  window.demoOeffnen = async nr => {
+    const c = D && window.demoMappe && teil("stand").aenderungen.find(c => c.id.endsWith(nr)); if (!c) return;
+    for (const d of document.querySelectorAll("dialog[open]")) d.close();
+    setTimeout(() => window.demoMappe(c.id), 60);
+  };
+
   /* What the real one looks up once a minute should not lag behind the story here */
   const takt = window.setInterval; window.setInterval = (f, ms, ...a) => takt(f, ms >= 2e4 ? 3000 : ms, ...a);
   window.EventSource = class { close() { } addEventListener() { } };

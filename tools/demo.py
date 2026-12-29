@@ -19,7 +19,12 @@ def bauen():
             if seite not in js:
                 raise SystemExit(f"{quelle}: {seite} nicht gefunden")
             js = js.replace(seite, '"#"')
-        aus[quelle] = js
+        # Der Knopf in der gelben Leiste öffnet einen Antrag: Dafür braucht die Seite die Funktion, die sonst nur das Dashboard selbst kennt
+        i = js.index('"aria-labelledby":"ma-t"')
+        m = list(re.finditer(r"async function ([\w$]+)\(", js[:i]))[-1]
+        if i - m.start() > 700:
+            raise SystemExit(f"{quelle}: die Funktion für den Antrag nicht gefunden")
+        aus[quelle] = js[:m.start()] + f"window.demoMappe={m[1]};" + js[m.start():]
         t = (VON / "index.html").read_text(encoding="utf-8")
         if sprache == "de":
             t = t.replace('<html lang="en">', '<html lang="de">').replace("Setting up the office …", "Das Büro wird eingerichtet …")

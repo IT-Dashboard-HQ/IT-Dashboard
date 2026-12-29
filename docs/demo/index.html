@@ -10,16 +10,19 @@ body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#05081
 nav{display:flex;flex-wrap:wrap;gap:8px}
 nav a,nav button{font:600 15px/1 Saira,"Segoe UI",sans-serif;padding:10px 14px;border:0;background:#ffdf98;color:#221a05;text-decoration:none;cursor:pointer}nav a:hover,nav button:hover{background:#ffebbf}
 nav .los{background:#221a05;color:#ffe2a3}nav .los:hover{background:#3b2e0c}
+#auf{font:700 16px/1 Saira,"Segoe UI",sans-serif;padding:13px 18px;border:0;background:#221a05;color:#ffe2a3;cursor:pointer}#auf:hover{background:#3b2e0c}#auf[hidden]{display:none}#auf:not([hidden])~nav .los{background:#ffdf98;color:#221a05}#auf:not([hidden])~nav .los:hover{background:#ffebbf}
 :focus-visible{outline:3px solid #0f1630;outline-offset:2px}
 iframe{flex:1;width:100%;border:0;display:block;min-height:0}
 @media(max-width:700px){#leiste{padding:8px 12px}#stand{flex-basis:100%}body{font-size:15px}nav a,nav button{padding:9px 11px;font-size:14px}}
 </style></head><body>
 <header id="leiste"><div id="stand"><span role="status"><b></b><span></span></span><small>Demo: Everything here is invented. There is no AI behind it and nothing is sent.</small></div>
+<button type="button" id="auf" hidden></button>
 <nav><button type="button">Start again</button><a href="../">Website</a><a href="../de/demo/" lang="de">Deutsch</a><a class="los" href="https://github.com/IT-Dashboard-HQ/it-dashboard/releases">Download</a></nav></header>
 <iframe src="app.html" title="The dashboard with invented data"></iframe>
 <script>
 const S = {"start": ["Request 018 is waiting", "Leo has found out why the video calls stutter. Open the request, read it, then decide: approve, reject or ask back."], "s1": ["Approved, the team is working", "Noah changes the Wi-Fi channel. Look around in the meantime, the next step comes by itself."], "s1-n": ["Rejected, nothing was changed", "Daisy notes your reason. Look around in the meantime, the next step comes by itself."], "s2": ["Request 019: something is wrong", "It was changed after the review, so you cannot approve it. Open it, look at what is different and ask for a new review."], "s3": ["Being reviewed again", "Security and Compliance look at the new version. This takes a few seconds."], "s4": ["Request 019 is right again", "Security found the mistake. Now you can approve it."], "s5": ["The last step is running", "Piper switches off three programs and measures again."], "ende": ["Done, nothing is waiting for you", "That was a morning with your own IT department. Have a look at the other pages, or set it up at home."], "aus": ["Done, nothing is waiting for you", "You said no, so nothing was changed. Have a look at the other pages, or set it up at home."]};
 const f = document.querySelector("iframe"), zeig = n => { const s = S[n] || S[n.replace(/(-n)+$/, "")]; if (s) { const o = document.querySelector("#stand span"); o.children[0].textContent = s[0]; o.children[1].textContent = s[1]; } };
-zeig("start"); addEventListener("message", e => { if (e.source === f.contentWindow && e.data && typeof e.data.demo === "string") zeig(e.data.demo); });
-document.querySelector("nav button").onclick = () => { zeig("start"); f.contentWindow.location.reload(); };
+const auf = document.querySelector("#auf"), knopf = n => { const nr = { start: "018", s2: "019", s4: "019" }[n.replace(/(-n)+$/, "")]; auf.hidden = !nr; auf.textContent = `Open request ${nr}`; auf.onclick = () => f.contentWindow.demoOeffnen?.(nr); };
+zeig("start"); addEventListener("message", e => { if (e.source === f.contentWindow && e.data && typeof e.data.demo === "string") { zeig(e.data.demo); knopf(e.data.demo); } });
+document.querySelector("nav button").onclick = () => { zeig("start"); auf.hidden = true; f.contentWindow.location.reload(); };
 </script></body></html>
