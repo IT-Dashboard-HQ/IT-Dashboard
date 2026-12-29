@@ -23,7 +23,7 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 ### Geändert
 - Nachrichten in Telegram sind kurz und gut lesbar: oben fett das Wichtigste, darunter zugeklappt der ganze Antrag oder Befehl. Fragen, die du im Dashboard beantwortet hast, verschwinden still
 - Der IT-Leiter gliedert längere Nachrichten mit kurzen Titeln. Lange Absätze stehen Satz für Satz untereinander
-- Die Einrichtung sagt klar, dass das Team einen KI-Anbieter braucht, fragt noch einmal nach, wenn du ihn in Hermes übersprungen hast, und endet ruhig, wenn du noch keinen hast
+- Die Einrichtung fragt nur noch nach KI-Anbieter und Modell, nicht mehr nach allem anderen in Hermes. Sie sagt klar, dass das Team einen Anbieter braucht, fragt noch einmal nach, wenn du ihn in Hermes übersprungen hast, und endet ruhig, wenn du noch keinen hast
 - Rot steht „Achtung“ nur noch bei echten Warnungen, nicht mehr bei Wörtern in einem Befehl
 
 ### Behoben

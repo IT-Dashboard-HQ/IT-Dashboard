@@ -19,8 +19,8 @@ import os, sys, pathlib
 h, a = pathlib.Path(os.environ["HERMES_HOME"]), sys.argv[1:]
 open(h / "aufrufe.log", "a").write(" ".join(a) + "\\n")
 an, ki = h / "dienst-an", h / "ki-da"
-if a == ["setup"] and (h / "erst-ueberspringen").exists(): (h / "erst-ueberspringen").unlink()
-elif a == ["setup"]: ki.write_text(""); print("setup")
+if a == ["setup", "model"] and (h / "erst-ueberspringen").exists(): (h / "erst-ueberspringen").unlink()
+elif a == ["setup", "model"]: ki.write_text(""); print("setup")
 if "chat" in a: print('{"type": "result", "exit_code": 0, "text": "OK"}\\nsession_id: s-1' if ki.exists() else "No provider configured"); sys.exit(0 if ki.exists() else 1)
 if a[:2] == ["gateway", "status"]: print("✓ Gateway process running (PID: 1)" if an.exists() else "✗ Gateway service not installed")
 if a[:2] == ["gateway", "install"] and not os.environ.get("DIENST_KAPUTT"): an.write_text("")
@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as o:
     print(a)
     log = (h / "aufrufe.log").read_text()
     ok("Alles in einem Lauf, nur mit Enter", c == 0 and a.count("✓") == 5 and "8 von 8 bereit" in a and "\x1b[" not in a and "Fertig." in a, a)
-    ok("Anbieter wurde verbunden, Testchat gelöscht", "\nsetup\n" in log and "sessions delete s-1 --yes" in log)
+    ok("Anbieter wurde verbunden, Testchat gelöscht", "\nsetup model\n" in log and "sessions delete s-1 --yes" in log)
     ok("Dienst eingerichtet und nach dem Anlegen neu gestartet", "gateway install --start-now --start-on-login" in log and log.rfind("gateway restart") > log.rfind("profile create"))
     ok("Dashboard antwortet", json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/version", timeout=5).read())["version"] == "1.0.0")
     ok("Sprache gemerkt, Einstellungen bleiben", json.loads((h / "it-dashboard/settings.json").read_text()) == {"port": port, "sprache": "de"})

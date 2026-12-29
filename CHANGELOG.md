@@ -26,7 +26,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 ### Changed
 - Messages in Telegram are short and easy to read: the important points at the top in bold, the whole request or command folded in below. Questions you answered in the dashboard disappear silently
 - The head of IT structures longer messages with short titles. Long paragraphs are shown sentence by sentence
-- Setup says clearly that the team needs an AI provider, asks again if you skipped it in Hermes and ends calmly if you have none yet
+- Setup asks only for the AI provider and the model, no longer for everything else in Hermes. It says clearly that the team needs a provider, asks again if you skipped it in Hermes and ends calmly if you have none yet
 - "Warning" in red only for real warnings, no longer for words inside a command
 
 ### Fixed

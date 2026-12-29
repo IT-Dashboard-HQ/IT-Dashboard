@@ -32,7 +32,7 @@ T = {
         "leiter": "Your main Hermes agent becomes the head of IT. It then works without terminal, files and browser,\nbecause the team does that. Its files are backed up first.", "kosten": "One very short test message is sent to your AI provider.",
         "frage": "Start now? [Y/n] ", "abbruch": "Nothing was changed.", "aelter": "A newer version ({}) is already installed. Nothing was changed.", "kaputt": "The download is damaged: {}\nNothing was changed. Please download it again.",
         "jetzt": {"ki": "Asking the AI provider", "dateien": "Copying the dashboard", "team": "The team moves in", "dienst": "Starting the Hermes service", "start": "Starting the dashboard", "symbol": "Shortcut on the desktop"},
-        "ki": "AI provider answers", "ki_fehlt": "The team cannot work without an AI provider.\nHermes opens next. Pick your provider there and sign in, do not skip it.\nNo account yet? Answer n, nothing was changed.", "ki_frage": "Connect one now? [Y/n] ", "ki_nein": "No AI provider yet, so setup ends here. Nothing was changed.\nOnce you have an account, run Install again. It asks you again then.", "ki_meldung": "Message from Hermes: {}",
+        "ki": "AI provider answers", "ki_fehlt": "The team cannot work without an AI provider.\nHermes asks for it next: pick a provider, sign in, pick a model. For everything else press Enter.\nNo account yet? Answer n, nothing was changed.", "ki_frage": "Connect one now? [Y/n] ", "ki_nein": "No AI provider yet, so setup ends here. Nothing was changed.\nOnce you have an account, run Install again. It asks you again then.", "ki_meldung": "Message from Hermes: {}",
         "dateien": "Dashboard copied", "dienst": "Hermes service running", "team": "Team of eight ready", "start": "Dashboard running", "symbol": "Shortcut “IT-Dashboard” on the desktop",
         "schief": "That did not work: {}\nRun Install again. It continues where it stopped.", "dienst_nein": "the Hermes service does not start", "team_nein": "the team is not complete", "start_nein": "the dashboard does not answer",
         "zurueck": "The new version did not start. Your previous version {} is running again.",
@@ -45,7 +45,7 @@ T = {
         "leiter": "Dein Haupt-Agent in Hermes wird IT-Leiter. Er arbeitet dann ohne Terminal, Dateien und Browser,\ndenn das übernimmt das Team. Seine Dateien werden vorher gesichert.", "kosten": "Dabei geht eine sehr kurze Testnachricht an deinen KI-Anbieter.",
         "frage": "Loslegen? [J/n] ", "abbruch": "Es wurde nichts geändert.", "aelter": "Es ist schon eine neuere Version da ({}). Es wurde nichts geändert.", "kaputt": "Der Download ist beschädigt: {}\nEs wurde nichts geändert. Bitte lade ihn noch einmal herunter.",
         "jetzt": {"ki": "KI-Anbieter fragen", "dateien": "Dashboard kopieren", "team": "Das Team zieht ein", "dienst": "Hermes-Dienst starten", "start": "Dashboard starten", "symbol": "Verknüpfung auf dem Desktop"},
-        "ki": "KI-Anbieter antwortet", "ki_fehlt": "Ohne KI-Anbieter kann das Team nicht arbeiten.\nGleich öffnet sich Hermes. Melde dich dort bei deinem Anbieter an, überspring das nicht.\nNoch kein Konto? Antworte n, geändert ist nichts.", "ki_frage": "Jetzt verbinden? [J/n] ", "ki_nein": "Noch kein KI-Anbieter, darum endet die Einrichtung hier. Es wurde nichts geändert.\nSobald du ein Konto hast, starte Install noch einmal. Dann wirst du wieder gefragt.", "ki_meldung": "Meldung von Hermes: {}",
+        "ki": "KI-Anbieter antwortet", "ki_fehlt": "Ohne KI-Anbieter kann das Team nicht arbeiten.\nHermes fragt gleich danach: Anbieter wählen, anmelden, Modell wählen. Sonst einfach Enter. Die Fragen sind englisch.\nNoch kein Konto? Antworte n, geändert ist nichts.", "ki_frage": "Jetzt verbinden? [J/n] ", "ki_nein": "Noch kein KI-Anbieter, darum endet die Einrichtung hier. Es wurde nichts geändert.\nSobald du ein Konto hast, starte Install noch einmal. Dann wirst du wieder gefragt.", "ki_meldung": "Meldung von Hermes: {}",
         "dateien": "Dashboard kopiert", "dienst": "Hermes-Dienst läuft", "team": "Team aus acht Agenten bereit", "start": "Dashboard läuft", "symbol": "Verknüpfung „IT-Dashboard“ auf dem Desktop",
         "schief": "Das hat nicht geklappt: {}\nStarte Install noch einmal. Es macht da weiter, wo es stehen blieb.", "dienst_nein": "der Hermes-Dienst startet nicht", "team_nein": "das Team ist nicht vollständig", "start_nein": "das Dashboard antwortet nicht",
         "zurueck": "Die neue Version ist nicht gestartet. Deine bisherige {} läuft wieder.",
@@ -284,8 +284,11 @@ def main():
                 if not (b.frage(t["ki_fehlt"].split("\n"), [meldung], t["ki_frage"]).strip().lower() not in NEIN if b else ja(t["ki_frage"])):
                     return ende(None, t["ki_nein"])
                 b and b.aus(leeren=True)
-                subprocess.run([team.programm(), "setup"], env={**os.environ, "HERMES_HOME": str(HERMES)}, cwd=str(Path.home()))
+                # Nur Anbieter und Modell. Ohne „model“ fragt Hermes auch nach Terminal, Nachrichtendiensten und Werkzeugen, das braucht hier niemand
+                subprocess.run([team.programm(), "setup", "model"], env={**os.environ, "HERMES_HOME": str(HERMES)}, cwd=str(Path.home()))
                 b.an() if b else print()
+                if b:
+                    b.beginn = time.time()  # die Zeit bei der Anmeldung zählt nicht mit
                 grund = ki_antwortet()
             fertig("ki")
         los("dateien")
