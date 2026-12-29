@@ -2578,7 +2578,7 @@
   "Description": "Beschreibung",
   "What should be included?": "Was soll dabei sein?",
   "Tick all": "Alle ankreuzen",
-  "How can we ask you back? (optional)": "Wie können wir dich zurückfragen? (freiwillig)",
+  "How can we ask you back? (optional, will be public)": "Wie können wir dich zurückfragen? (freiwillig, wird öffentlich)",
   "Only known patterns are hidden: credentials, addresses, mail addresses, computer and user name. The dashboard does not recognise other names.": "Ausgeblendet werden nur bekannte Muster: Zugangsdaten, Adressen, Mailadressen, Rechner- und Benutzername. Andere Namen erkennt das Dashboard nicht.",
   "Copying did not work. Select the text and copy it yourself.": "Kopieren ging nicht. Markiere den Text und kopier ihn selbst.",
   "Job, according to the text from: {}": "Auftrag, laut Text von: {}",
@@ -2623,11 +2623,13 @@
   "is not running": "läuft nicht",
   "Copied.": "Kopiert.",
   "Only copy": "Nur kopieren",
-  "Too long for the link. The text is copied, paste it into the first field on GitHub.": "Zu lang für den Link. Der Text ist kopiert, füg ihn auf GitHub ins erste Feld ein.",
+  "Too long for the link. The text is copied, paste it into the field “What happened” on GitHub.": "Zu lang für den Link. Der Text ist kopiert, füg ihn auf GitHub ins Feld „What happened“ ein.",
   "The form is open and filled in. Look it over there and send it.": "Das Formular ist offen und ausgefüllt. Sieh es dort durch und schick es ab.",
   "Open on GitHub": "Auf GitHub öffnen",
   "Exactly this goes to GitHub": "Genau das geht an GitHub",
-  "Read the text first, reports on GitHub are public. ": "Lies den Text zuerst durch, Meldungen auf GitHub sind öffentlich. "
+  "Everyone can read what you send on GitHub. ": "Was du auf GitHub abschickst, kann jeder lesen. ",
+  "The text is already in the address when the form opens. It goes to GitHub and stays in your browser history and in GitHub's access logs, even if you send nothing. ": "Schon beim Öffnen steht der Text in der Adresse. Er geht damit an GitHub und bleibt im Browserverlauf und in GitHubs Zugriffsprotokollen, auch wenn du nichts abschickst. ",
+  "Look at the preview first": "Zuerst die Vorschau ansehen"
  },
  "bezeichner": {
   "Class": "Klasse",
