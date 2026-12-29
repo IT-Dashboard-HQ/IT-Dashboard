@@ -1,6 +1,7 @@
 """Baut die Live-Demo für die Webseite: docs/demo/app.html und app.de.html mit der echten Oberfläche aus it-dashboard/.
 Von Hand gepflegt sind docs/demo/demo.js, docs/demo/index.html und docs/de/demo/index.html, aufgenommen sind scenes.*.json.
 Nach jeder Änderung an der Oberfläche: python3 tools/demo.py      Nur prüfen: --pruefen"""
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -36,6 +37,20 @@ def bauen():
         t = t.replace("</head>", "<style>#radio{display:none!important}</style>\n</head>", 1)
         aus["app.html" if sprache == "en" else "app.de.html"] = t
     aus["dashboard.css"] = (VON / "dashboard.css").read_text(encoding="utf-8").replace("url(font/", "url(../font/")
+    # Ein Kürzel in jeder Adresse, sonst mischt der Browser nach einem Update bis zu zehn Minuten lang alte und neue Dateien
+    kurz = lambda t: hashlib.sha256(t.encode("utf-8")).hexdigest()[:10]  # noqa: E731
+    lesen = lambda n: (NACH / n).read_text(encoding="utf-8")  # noqa: E731
+    skript = re.sub(r'"scenes\.(de|en)\.json(\?v=\w+)?"', lambda m: f'"scenes.{m[1]}.json?v={kurz(lesen(f"scenes.{m[1]}.json"))}"', lesen("demo.js"))
+    aus["demo.js"] = skript
+    for n, js in (("app.html", "dashboard.js"), ("app.de.html", "dashboard.de.js")):
+        aus[n] = aus[n].replace('src="demo.js"', f'src="demo.js?v={kurz(skript)}"').replace(f'src="{js}"', f'src="{js}?v={kurz(aus[js])}"').replace('href="dashboard.css"', f'href="dashboard.css?v={kurz(aus["dashboard.css"])}"')
+        if aus[n].count("?v=") != 3:
+            raise SystemExit(f"{n}: nicht alle Adressen gefunden")
+    for seite, app in (("index.html", "app.html"), ("../de/demo/index.html", "app.de.html")):
+        t, n = re.subn(r'(<iframe src="[^"?]*)(\?v=\w+)?"', lambda m: f'{m[1]}?v={kurz(aus[app])}"', lesen(seite))
+        if n != 1:
+            raise SystemExit(f"{seite}: Rahmen nicht gefunden")
+        aus[seite] = t
     return aus
 
 

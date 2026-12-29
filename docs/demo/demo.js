@@ -34,7 +34,7 @@
   for (const n of ["localStorage", "sessionStorage"]) Object.defineProperty(window, n, { value: speicher, configurable: true });
 
   /* Scenes: what was recorded, and when the visitor got there */
-  const wahr = window.fetch.bind(window), daten = wahr(DE ? "scenes.de.json" : "scenes.en.json").then(a => a.json());
+  const wahr = window.fetch.bind(window), daten = wahr(DE ? "scenes.de.json?v=44a744ddfe" : "scenes.en.json?v=1dca402558").then(a => a.json());
   let D = null, szene = "start", neben = "", nummer = 0, wechsel = 0; const wann = [], eigene = [], jetzt = () => uhr() / 1000;
   const marken = () => D.topf[S().marken], voll = n => n === "start" ? n : n + neben, S = () => D.szenen[szene], melden = () => { try { parent.postMessage({ demo: szene }, location.origin); } catch { } };
   /* Recorded times move to the moment at which this visitor saw the scene */
