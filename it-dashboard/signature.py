@@ -9,7 +9,7 @@ import binascii
 import hashlib
 
 # Öffentliche Schlüssel des Projekts. Mehrere sind möglich, damit sich ein Schlüssel ablösen lässt: erst beide, später nur den neuen
-SCHLUESSEL = ()
+SCHLUESSEL = ("476d9b8a15e48a6bc5cf4ad5c782f4eca2b94fb5b66d5b209ced087d5415da07",)
 
 MARKE = b"IT-Dashboard signature 1: "
 KOPF = b"IT-Dashboard release 1\n"

@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-30
+
 ### Security
 - Updates are signed. From this version on the dashboard only accepts an update that carries our signature, also a file you downloaded yourself. The key is not on GitHub
 - If a request changes after Security and Compliance have reviewed it, you see word for word what is different, and it cannot be approved until it has been reviewed again. It does not reach Telegram until then. Thanks to the first user on Discord for the idea
@@ -15,10 +17,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 ### Added
 - "Nothing is moving here": a note if work you approved stands still, for example after a restart of Hermes, or if an agent is parked. One click prepares the message to the head of IT
 - "Today compared" under "AI and costs": the dashboard learns what a normal day costs and tells you when today gets much more expensive. Nothing to set up. Your own daily limit is optional. It only warns, it stops nothing
-- "Report a problem" under "View": you tick what may be included, see exactly what goes out, and the form on GitHub opens already filled in
+- "Report a problem" under "View": you tick what may be included, see exactly what goes out, and the form on GitHub opens already filled in. What becomes public stands right above the buttons
 - Jobs show where they come from if the text says so (`Origin: …`), and bold text is shown bold
 - A note if your projects say something is waiting for you, but there is no request
 - "Copy" on every message of the head of IT
+- A live demo on the website: the real dashboard with invented data, right in the browser
 
 ### Changed
 - Messages in Telegram are short and easy to read: the important points at the top in bold, the whole request or command folded in below. Questions you answered in the dashboard disappear silently
@@ -115,7 +118,8 @@ Only if the user has to do something. In German: ### Vor dem Update
 ### Removed
 -->
 
-[Unreleased]: ../../compare/v1.1.2...HEAD
+[Unreleased]: ../../compare/v1.2.0...HEAD
+[1.2.0]: ../../releases/tag/v1.2.0
 [1.1.2]: ../../releases/tag/v1.1.2
 [1.1.1]: ../../releases/tag/v1.1.1
 [1.1.0]: ../../releases/tag/v1.1.0

@@ -119,8 +119,8 @@ def neuer_schluessel():
         return 1
     offen = ORT.with_name("public-key.txt")
     offen.write_text(oeffentlich(samen).hex() + "\n", encoding="utf-8")
-    print(t(f"\nDone.\n1. Copy this file to a USB stick: {ORT}\n2. Public part, may be seen by anyone: {offen}",
-            f"\nFertig.\n1. Kopier diese Datei auf einen USB-Stick: {ORT}\n2. Der öffentliche Teil, den darf jeder sehen: {offen}"))
+    print(t(f"\nDone.\n1. Keep a copy of this file in a safe place, for example your password manager: {ORT}\n2. Public part, may be seen by anyone: {offen}",
+            f"\nFertig.\n1. Heb eine Kopie dieser Datei sicher auf, zum Beispiel im Passwortmanager: {ORT}\n2. Der öffentliche Teil, den darf jeder sehen: {offen}"))
     return 0
 
 

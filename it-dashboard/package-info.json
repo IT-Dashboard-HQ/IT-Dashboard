@@ -32,7 +32,7 @@
   "it-dashboard/qr.py": "d1d43d4a24bc722443df86df76c047e07a96d5f36dc14094cea32b6b6bbcb4c1",
   "it-dashboard/remote_approval.py": "1a9121f0969e97b6b60c3dbd337e3c1b605b860fec2f69b64c02fc25a3d19b30",
   "it-dashboard/report.py": "9848ab0ee2d811e49f2897d56008e1b4297057d30f86124c2254a35d5b9ecb4e",
-  "it-dashboard/signature.py": "30f13290c9470143b80f4128fa486d061e7cd692dc7013013840eeb036908415",
+  "it-dashboard/signature.py": "980817d519496a59bddf0fa851d48d4df27dc21aba8ed6f5d4f5cd4fe4e21de1",
   "it-dashboard/sound_level.py": "9b8d9b8a22e4b2a47623441f48675d2c07f4e14e46624674c018c743fe01848b",
   "it-dashboard/stage.py": "6b469ca0a44d23c538b23a0e9065b16d17a59ad2a9f0a0b6c2c71bd2bb2d6532",
   "it-dashboard/team.py": "e0b9e999f6129d8afb77a1f8c3cbf5aaec06cb881d488cf44458609198961e7f",
