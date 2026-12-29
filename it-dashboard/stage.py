@@ -20,10 +20,10 @@ NAMEN = {"en": {"default": "Leo", "security": "Sam", "compliance": "Connie", "do
          "de": {"default": "Leo", "security": "Sepp", "compliance": "Conny", "docs": "Dora", "pc": "Pia", "network": "Noah", "cloud": "Cleo", "onprem": "Otto"}}
 ROLLE = {"en": {"default": "Head of IT", "security": "Security", "compliance": "Compliance", "docs": "Documentation", "pc": "PC", "network": "Network", "cloud": "Cloud", "onprem": "On-prem"},
          "de": {"default": "IT-Leiter", "security": "Security", "compliance": "Compliance", "docs": "Dokumentation", "pc": "PC", "network": "Netzwerk", "cloud": "Cloud", "onprem": "On-Prem"}}
-T = {"en": {"gut": "Good to know", "minuten": "This takes two to three minutes.", "seit": "running for {}", "fertig": "Ready", "schief": "Stopped",
+T = {"en": {"gut": "Good to know", "minuten": "This takes two to three minutes.", "seit": "running for {}", "fertig": "Ready", "schief": "Stopped", "pause": "Paused",
             "tipps": ["Critical changes always wait for your approval.", "Everyone in the team can be renamed.", "The team only works when you give it a job.", "Your data stays on this computer. Only what the AI needs goes to your provider.",
                       "Before a change there is always a backup and a way back.", "Costs are shown every day under “AI and costs”.", "The office has a cat. It is not responsible for anything."]},
-     "de": {"gut": "Gut zu wissen", "minuten": "Das dauert zwei bis drei Minuten.", "seit": "läuft seit {}", "fertig": "Fertig", "schief": "Angehalten",
+     "de": {"gut": "Gut zu wissen", "minuten": "Das dauert zwei bis drei Minuten.", "seit": "läuft seit {}", "fertig": "Fertig", "schief": "Angehalten", "pause": "Pause",
             "tipps": ["Kritische Änderungen warten immer auf deine Freigabe.", "Jeder im Team lässt sich umbenennen.", "Das Team arbeitet nur, wenn du ihm etwas aufträgst.", "Deine Daten bleiben auf diesem Computer. Nur was die KI braucht, geht an deinen Anbieter.",
                       "Vor jeder Änderung gibt es eine Sicherung und einen Weg zurück.", "Was es kostet, steht jeden Tag unter „KI und Kosten“.", "Im Büro wohnt ein Kater. Er ist für nichts zuständig."]}}
 SCHRIFT = {"I": "###/.#./.#./.#./.#./.#./###", "T": "#####/..#../..#../..#../..#../..#../..#..", "-": ".../.../.../###/.../.../...", "D": "####./#...#/#...#/#...#/#...#/#...#/####.", "A": ".###./#...#/#...#/#####/#...#/#...#/#...#",
@@ -353,7 +353,7 @@ class Buehne:
         uhr = f"{dauer // 60}:{dauer % 60:02}"
         if self.ende:
             gut, zeilen = self.ende
-            kopf, wort = GRUEN if gut else ROT, t["fertig"] if gut else t["schief"]
+            kopf, wort = (GRUEN, t["fertig"]) if gut else (GOLD, t["pause"]) if gut is None else (ROT, t["schief"])  # None: nichts ist schiefgegangen, es fehlt nur noch etwas
         else:
             kopf, wort = GOLD, f"IT-Dashboard {self.version}".strip()
         oben = links + f(LINIE, "╭─ ") + f(kopf, wort, True) + f(LINIE, " " + "─" * (innen - len(wort) - 1) + "╮")

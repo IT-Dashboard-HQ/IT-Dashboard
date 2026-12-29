@@ -14,7 +14,7 @@ Plane etwa 30 Minuten ein. Du brauchst keine Vorkenntnisse. Nach jedem Schritt s
 |---|---|
 | Sprache | beim ersten Mal |
 | Hermes Agent installieren? | nur, wenn es fehlt. Das Dashboard braucht dieses kostenlose Programm, es kommt direkt vom Hersteller |
-| KI-Anbieter verbinden? | nur, wenn noch keiner verbunden ist |
+| KI-Anbieter verbinden? | nur, wenn noch keiner verbunden ist. Ohne ihn kann das Team nicht arbeiten, weiter geht es, sobald er antwortet |
 | Loslegen? | immer. Du siehst vorher, was passiert |
 
 Der Rest läuft von selbst: Dateien prüfen und kopieren, Hermes-Dienst starten, Team anlegen, Dashboard starten, Verknüpfung auf den Desktop legen.

@@ -16,7 +16,7 @@ Allow about 30 minutes. You need no prior knowledge. Each step ends with how to 
 |---|---|
 | Language | the first time |
 | Install Hermes Agent? | only if it is missing. The dashboard needs this free program, it comes from its maker |
-| Connect an AI provider? | only if none is connected yet |
+| Connect an AI provider? | only if none is connected yet. The team cannot work without one, setup continues once it answers |
 | Start now? | always. You see beforehand what will happen |
 
 The rest runs by itself: check and copy the files, start the Hermes service, create the team, start the dashboard, put a shortcut on the desktop.

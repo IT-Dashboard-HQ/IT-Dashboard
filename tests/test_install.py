@@ -19,7 +19,8 @@ import os, sys, pathlib
 h, a = pathlib.Path(os.environ["HERMES_HOME"]), sys.argv[1:]
 open(h / "aufrufe.log", "a").write(" ".join(a) + "\\n")
 an, ki = h / "dienst-an", h / "ki-da"
-if a == ["setup"]: ki.write_text(""); print("setup")
+if a == ["setup"] and (h / "erst-ueberspringen").exists(): (h / "erst-ueberspringen").unlink()
+elif a == ["setup"]: ki.write_text(""); print("setup")
 if "chat" in a: print('{"type": "result", "exit_code": 0, "text": "OK"}\\nsession_id: s-1' if ki.exists() else "No provider configured"); sys.exit(0 if ki.exists() else 1)
 if a[:2] == ["gateway", "status"]: print("✓ Gateway process running (PID: 1)" if an.exists() else "✗ Gateway service not installed")
 if a[:2] == ["gateway", "install"] and not os.environ.get("DIENST_KAPUTT"): an.write_text("")
@@ -60,6 +61,10 @@ with tempfile.TemporaryDirectory() as o:
     ok("Nein: nichts geändert", c == 1 and "nichts geändert" in a and not (h / "it-dashboard").exists() and not (h / "profiles").exists(), a)
     c, a = lauf("\n\nn\n")
     ok("Kein KI-Anbieter: hört vor dem Kopieren auf und sagt, was fehlt", c == 1 and "No provider configured" in a and not (h / "it-dashboard").exists() and not (h / "profiles").exists(), a)
+    ok("Kein KI-Anbieter: sagt vorher, dass es ohne nicht geht", "Ohne KI-Anbieter kann das Team nicht arbeiten" in a and "Dann wirst du wieder gefragt" in a, a)
+    (h / "erst-ueberspringen").write_text("")
+    c, a = lauf("\n\n\nn\n")
+    ok("Anbieter in Hermes übersprungen: fragt noch einmal, statt abzubrechen", c == 1 and a.count("Jetzt verbinden?") == 2 and not (h / "it-dashboard").exists(), a)
     (h / "it-dashboard").mkdir()
     (h / "it-dashboard/settings.json").write_text(json.dumps({"port": port}))
     c, a = lauf("\n\n\n", DIENST_KAPUTT="")
