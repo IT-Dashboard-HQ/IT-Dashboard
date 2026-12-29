@@ -22,10 +22,10 @@ NAMEN = {"en": {"default": "Leo", "security": "Sam", "compliance": "Connie", "do
          "de": {"default": "Leo", "security": "Sepp", "compliance": "Conny", "docs": "Dora", "pc": "Pia", "network": "Noah", "cloud": "Cleo", "onprem": "Otto"}}
 ROLLE = {"en": {"default": "Head of IT", "security": "Security", "compliance": "Compliance", "docs": "Documentation", "pc": "PC", "network": "Network", "cloud": "Cloud", "onprem": "On-prem"},
          "de": {"default": "IT-Leiter", "security": "Security", "compliance": "Compliance", "docs": "Dokumentation", "pc": "PC", "network": "Netzwerk", "cloud": "Cloud", "onprem": "On-Prem"}}
-T = {"en": {"gut": "Good to know", "minuten": "This takes two to three minutes.", "seit": "running for {}", "fertig": "Ready", "schief": "Stopped", "pause": "Paused",
+T = {"en": {"gut": "Good to know", "minuten": "The installation takes 2 to 3 minutes.", "seit": "running for {}", "fertig": "Ready", "schief": "Stopped", "pause": "Paused",
             "tipps": ["Critical changes always wait for your approval.", "Everyone in the team can be renamed.", "The team only works when you give it a job.", "Your data stays on this computer. Only what the AI needs goes to your provider.",
                       "Before a change there is always a backup and a way back.", "Costs are shown every day under “AI and costs”.", "The office has a cat. It is not responsible for anything."]},
-     "de": {"gut": "Gut zu wissen", "minuten": "Das dauert zwei bis drei Minuten.", "seit": "läuft seit {}", "fertig": "Fertig", "schief": "Angehalten", "pause": "Pause",
+     "de": {"gut": "Gut zu wissen", "minuten": "Die Installation dauert 2 bis 3 Minuten.", "seit": "läuft seit {}", "fertig": "Fertig", "schief": "Angehalten", "pause": "Pause",
             "tipps": ["Kritische Änderungen warten immer auf deine Freigabe.", "Jeder im Team lässt sich umbenennen.", "Das Team arbeitet nur, wenn du ihm etwas aufträgst.", "Deine Daten bleiben auf diesem Computer. Nur was die KI braucht, geht an deinen Anbieter.",
                       "Vor jeder Änderung gibt es eine Sicherung und einen Weg zurück.", "Was es kostet, steht jeden Tag unter „KI und Kosten“.", "Im Büro wohnt ein Kater. Er ist für nichts zuständig."]}}
 SCHRIFT = {"I": "###/.#./.#./.#./###", "T": "###/.#./.#./.#./.#.", "-": ".../.../###/.../...", "D": "##./#.#/#.#/#.#/##.", "A": ".#./#.#/###/#.#/#.#",
@@ -310,7 +310,7 @@ class Buehne:
         for u, v, c in ((1.95, 3.2, (255, 193, 69)), (2.5, 3.3, (63, 140, 240)), (3.1, 3.4, (236, 238, 250))):
             x, y = f.ort(u, v)
             f.k(x - 3, y - 1, 8, 2, c), f.k(x - 1, y - 3, 5, 2, misch(c, (255, 255, 255), .25)), f.k(x, y - 2, 3, 1, (150, 210, 240)), f.k(x - 2, y + 1, 2, 1, (16, 18, 34)), f.k(x + 3, y + 1, 2, 1, (16, 18, 34))
-        for x, y, h in ((34, 0, 6), (27, 5, 6), (112, 19, 6), (118, 24, 6), (107, 14, 5), (20, 24, 6), (132, 16, 6), (141, 21, 6), (152, 18, 5)):
+        for x, y, h in ((112, 19, 6), (118, 24, 6), (107, 14, 5), (20, 24, 6), (132, 16, 6), (141, 21, 6), (152, 18, 5)):
             x += f.links + (f.breit - 120 if x > 60 else 0)
             for j, w in enumerate((1, 3, 3, 5, 5, 7)[:h]):
                 f.k(x - w // 2, y + j, w, 1, misch((26, 96, 70), (16, 62, 52), j / 6)), f.p(x - w // 2, y + j, (62, 150, 100))
@@ -325,9 +325,11 @@ class Buehne:
                 f.strich(f.ort(u, v, -d), f.ort(s, t, -d), c)
         for i, k in sorted(enumerate(k for reihe in HAUS for k in reihe), key=lambda q: q[0] % 4 + q[0] // 4):
             self._buero(f, k, i % 4, i // 4)
-        for zeile in f.f:  # links ruhig, dort stehen Name und Team
-            for x in range(min(b, f.links + 32)):
-                zeile[x] = misch(zeile[x], (9, 12, 28), .93 if x < f.links + 24 else .93 - (x - f.links - 24) * .11)
+        for y, zeile in enumerate(f.f):  # links ruhig, dort stehen Name und Team. Oben reicht der dunkle Grund bis hinter den Schriftzug
+            ab = f.links + (50 if y < 9 else 24 + max(0, 26 - (y - 8) * 5))
+            for x in range(min(b, ab + 9)):
+                if x < f.links + 24 or not self._haus(f, x, y):
+                    zeile[x] = misch(zeile[x], (9, 12, 28), 1 if x < ab and y < 9 else .93 if x < ab else .93 - (x - ab) * .1)
         x = f.links + 2
         for tief, c in ((1, None), (0, 1)):
             x = f.links + 2
@@ -338,6 +340,15 @@ class Buehne:
                             f.p(x + i + tief, 2 + j + tief, misch((255, 232, 150), (255, 128, 72), j / 4) if c else (8, 12, 26))
                 x += 4
         return f
+
+    @staticmethod
+    def _haus(f, x, y):
+        """Gehört dieser Bildpunkt zum Haus? Darauf fällt kein Schatten."""
+        for hoch in (0, 3, 6):
+            d, e = (x - f.x0) / f.ex, (y + hoch - f.y0) / f.ey
+            if -.35 < (e + d) / 2 < 4.4 and -.35 < (e - d) / 2 < 2.4:
+                return True
+        return False
 
     def _buero(self, f, k, u, v):
         farbe, an, hinten, links = rgb(FARBE[k]), self.licht[k], 3 if v else 6, 3 if u else 6  # nur die Außenwände sind hoch, sonst verdecken sie die Büros dahinter
