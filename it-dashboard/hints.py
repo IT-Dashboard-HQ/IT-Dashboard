@@ -95,6 +95,7 @@ def kosten(tage, jetzt=None, grenze=None):
 # Strenger als in fernfreigabe.py: Hier zählt jedes Wort nach „Passwort“, auch ohne Ziffer. Ausgeblendet wird bis zum Zeilenende, lieber zu viel als zu wenig
 WORT = r"[\w-]*(?:passwor[td]|kennwort|passwd|passphrase|\bpwd|geheimnis|secret|token|netz\w*wort|api[-_ ]?key|credentials?|zugangsdaten)[\w-]*"
 STRENG = [(re.compile(m, re.I), e) for m, e in (
+    (r"(\bcommand:? ['\"]?\[)[^\n]*", r"\1hidden]"),  # Python nennt bei einem Abbruch den ganzen Aufruf, darin kann eine Nachricht stehen
     (rf"({WORT}[\"'`\]]*\s*(?:=>|[=:]|\b(?:ist|is|lautet)\b)\s*)\S[^\n]*", r"\1[hidden]"),
     (r"(\bnet1?(?:\.exe)?[\"']?\s+(?:use|user)\b)[^\n]*", r"\1 [hidden]"),
     (r"(\b(?:cmdkey|runas|psexec\w*|sshpass|winexe|smbclient)(?:\.exe)?\b)[^\n]*", r"\1 [hidden]"),
@@ -117,7 +118,7 @@ def sauber(text):
     return re.sub(r"(?<!\d)\d{7,}(?!\d)", "[number]", text)
 
 
-def letzte_zeilen(datei, muster=None, hoechstens=20):
+def letzte_zeilen(datei, muster=None, hoechstens=20, nie=None):
     """Das Ende eines Protokolls, höchstens 400 KB davon werden gelesen."""
     try:
         with datei.open("rb") as f:
@@ -129,19 +130,21 @@ def letzte_zeilen(datei, muster=None, hoechstens=20):
     for z in zeilen:
         treffer = not muster or bool(muster.search(z))
         folge = "Traceback (most recent" in z or folge and (z.startswith((" ", "\t")) or not z.strip())
-        if treffer or folge:
+        if (treffer or folge) and not (nie and nie.search(z)) and z.strip(" \t~^"):  # ohne die Zeilen, die nur unterstreichen
             aus.append(z[:300])
     return "\n".join(aus).strip()
 
 
 FEHLER = re.compile(r"error|exception|traceback|fehler|failed|not readable", re.I)
+# Mit Uhrzeit am Anfang steht dort nur, was jemand getan hat: Briefe mit ihrem Betreff, Freigaben, Anmeldungen. Ein Betreff kann selbst „Fehler“ enthalten
+VERMERK = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d ")
 HERMES_FEHLER = re.compile(r" (?:ERROR|CRITICAL) |^\w+(?:Error|Exception)\b")
 
 
 def problem(version, hier, hermes, stand, profile):
     """Die Angaben zum Ankreuzen. Vorausgewählt ist nichts. Gelesen wird erst, wenn du das Fenster öffnest."""
     # Aus dem Protokoll des Dashboards nur Fehler, nie die Zeilen über Briefe und Anmeldungen
-    eigene = letzte_zeilen(hier / "dashboard.log", FEHLER)
+    eigene = letzte_zeilen(hier / "dashboard.log", FEHLER, nie=VERMERK)
     fremd = letzte_zeilen(hermes / "logs/errors.log", HERMES_FEHLER, 8)
     ja = lambda x: "is connected" if x == "connected" else x or "not set up"
     teile = [
