@@ -4,6 +4,24 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 
 ## [Unveröffentlicht]
 
+## [1.3.0] - 2026-12-31
+
+### Neu
+- Unter „Vorhaben“ kannst du alles mit einem Klick abschließen, stoppen oder anstoßen. Die Nachricht geht direkt an den IT-Leiter, ein paar Sekunden lang kannst du sie zurücknehmen. Eine Freigabe ist es nie, die gibt es weiter nur in der Mappe
+- Du siehst, ob gerade wirklich jemand an einem Vorhaben arbeitet. Was fertig ist und nur noch deinen Blick braucht, steht unter „Wartet auf dich“
+- „Guthaben bei Nous“ unter „KI und Kosten“, für alle, die Nous nutzen: wie viel noch da ist und wie lange es reicht, gemessen an dem, was Nous wirklich abbucht. Unter 5 Dollar oder bei weniger als 3 Tagen kommt ein Hinweis. Hermes fragt mit der Anmeldung nach, die es schon hat, höchstens 48-mal am Tag. Abschalten geht auch
+- Die Glocke lässt sich unter „Einstellungen“ stumm schalten
+
+### Geändert
+- Feiert das Team an der Glocke, bleibt deine Ansicht, wo sie ist. Wer zusehen will, schaltet die Kamera unter „Einstellungen“ ein
+- „Hier geht nichts weiter“ meldet sich auch bei Änderungen, die der IT-Leiter freigegeben hat, und ein Klick bringt die Arbeit wieder in Gang
+- Vorbereitete Aufträge brauchen im Chat nur noch eine Zeile. Der ganze Text kommt auf Klick
+- Das Team feiert seltener: Mehrere fertige Vorhaben sind eine Feier, danach ist die Glocke drei Stunden still
+
+### Behoben
+- „Geschlossen“ im Änderungsprotokoll zählt jetzt als fertig
+- Verschneite Bäume haben keinen grünen Ring mehr an der Spitze
+
 ## [1.2.0] - 2026-12-30
 
 ### Sicherheit
@@ -105,7 +123,8 @@ Erste öffentliche Version.
 - Das Team hat genau acht feste Rollen
 - Höchstens 200 Geräte mit je einem geprüften Dienst
 
-[Unveröffentlicht]: ../../compare/v1.2.0...HEAD
+[Unveröffentlicht]: ../../compare/v1.3.0...HEAD
+[1.3.0]: ../../releases/tag/v1.3.0
 [1.2.0]: ../../releases/tag/v1.2.0
 [1.1.2]: ../../releases/tag/v1.1.2
 [1.1.1]: ../../releases/tag/v1.1.1

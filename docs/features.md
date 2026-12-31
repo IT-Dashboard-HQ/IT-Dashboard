@@ -30,7 +30,7 @@ Everything the dashboard can do, page by page. Switch pages at the top or with t
 - **Briefing:** once a day, a short report on what happened since your last visit
 - **Not yet:** a request that has been overtaken or is not finished says so and stops reminding you
 - **Changed after the review:** if a request changes after Security and Compliance have looked at it, you see word for word what is different. You can only approve once it has been reviewed again. Credentials and addresses are hidden in the comparison
-- **Nothing is moving here:** a note if nobody has been working on something you approved for 15 minutes, or if an agent is parked in Hermes. One click prepares the message to the head of IT
+- **Nothing is moving here:** a note if nobody has been working on something approved for 15 minutes, no matter whether you or the head of IT approved it, or if an agent is parked in Hermes. One click gets the work going again
 - **Inbox** for prepared jobs, sent only after you click, for example from [Claude](assistant.md)
 - **Radio** with free stations, and you can add your own
 - Aquarium, video wall, collection, and a mirror to change your looks
@@ -61,6 +61,7 @@ Everything the dashboard can do, page by page. Switch pages at the top or with t
 - Today's costs by agent, purpose and model, going back 90 days
 - These are estimates from Hermes, not an invoice
 - **Today compared:** the dashboard learns what a normal day costs and tells you when today gets much more expensive, and who caused it. Nothing to set up. If you like, add your own daily limit. Either way it only warns and stops nothing
+- **Credit at Nous:** if you use Nous, you see how much credit is left and how long it lasts. The dashboard tells you before it runs out. If you use another provider, you see nothing of this
 
 **Keeping costs under control:** Set a limit with your provider. The office itself, the briefing, the quick round and the weekly report cost nothing. Only messages and the team's work cost money.
 
@@ -68,7 +69,9 @@ Everything the dashboard can do, page by page. Switch pages at the top or with t
 
 ![Projects](images/projects.jpg)
 
-- Four columns: waiting for you, running, scheduled, parked
+- Four columns: waiting for you, with the team, scheduled, parked
+- **Close it, stop it, give it a push:** one click sends the message to the head of IT. For a few seconds you can take it back. It is never an approval
+- You see whether somebody is really working on it right now
 - Arrows show what has to be finished first
 - **Your part:** what only you can do
 - **Log:** every change with all its reviews

@@ -75,6 +75,9 @@ Darstellung, Büroleben und Ton gelten für den Browser, in dem du gerade bist. 
 | Namen der Mitarbeiter | IT-Abteilung, jemanden anklicken, „Umbenennen“. Leer heißt: wieder der ursprüngliche Name |
 | Radiosender | Mein Büro, Radio, „Sender hinzufügen“ |
 | Eigenes Tageslimit | KI und Kosten, „Eigenes Tageslimit, wenn du magst“. Nur ein Hinweis, angehalten wird nichts |
+| Ton der Glocke | Einstellungen, „Glocke läutet“ |
+| Kamera beim Feiern | Einstellungen, „Kamera fährt zur Feier an der Glocke“. Zu Beginn aus |
+| Guthaben bei Nous | Einstellungen, „Guthaben bei Nous zeigen“. Aus heißt: Es wird nicht mehr abgefragt, und der letzte Betrag ist gelöscht |
 | Dein Aussehen | Mein Büro, Spiegel |
 | KI-Modell je Agent | in Hermes |
 
@@ -106,6 +109,8 @@ Alle anderen Werte schreibt das Dashboard selbst.
 |---|---|
 | Dein KI-Anbieter | über Hermes, wenn das Team arbeitet |
 | 1.1.1.1 | jede Minute, um zu prüfen, ob das Internet da ist |
+| GitHub | einmal am Tag, um nach einer neuen Version zu sehen. Lässt sich abschalten |
+| Nous | jede halbe Stunde für dein Guthaben, über Hermes und mit dessen Anmeldung. Nur wenn du Nous nutzt, und es lässt sich abschalten |
 | laut.fm, YouTube | nur, wenn du das Radio startest |
 | Telegram | nur, wenn du es eingerichtet hast |
 

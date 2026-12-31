@@ -13,7 +13,8 @@ from statistics import median
 
 import remote_approval as fern
 
-STILL, NACH_NEUSTART = 900, 300  # So lange darf nach einer Freigabe Ruhe sein. Kürzer, wenn Hermes danach neu gestartet wurde
+STILL, NACH_NEUSTART, FRISCH = 900, 300, 3 * 86400  # So lange darf nach einer Freigabe Ruhe sein. Kürzer, wenn Hermes danach neu gestartet wurde. Älter als drei Tage: ruhig
+FREI = re.compile(r"(?i)\b(?:freigegeben|(?<!not )(?<!not yet )approved)\s+(?:am\s+|on\s+)?(?:(\d{1,2})\.(\d{1,2})\.(\d{4})|(\d{4})-(\d{2})-(\d{2}))")
 NICHT_DRAN = re.compile(r"termin|verschoben|\bruht\b|wartet|zurückgestellt|reihenfolge|scheduled|postponed|on hold|waiting|appointment", re.I)
 # Umgesetzt und abgenommen, es fehlt nur noch dein Blick: Dann steht die Arbeit nicht, sie wartet auf dich
 BEI_DIR = re.compile(r"sichtpr\w*|visual check|your check", re.I)
@@ -48,15 +49,27 @@ def geparkt(profile, jetzt):
     return aus
 
 
+def frei_seit(c):
+    """Wann ein Antrag laut Protokoll freigegeben wurde. Gewöhnliche Änderungen gibt der IT-Leiter frei, davon weiß das Dashboard nur aus der Überschrift."""
+    m = FREI.search(f"{c['titel']} · {c['status']}")
+    try:
+        return datetime(*((int(m[3]), int(m[2]), int(m[1])) if m[1] else (int(m[4]), int(m[5]), int(m[6])))).timestamp() if m else 0
+    except (ValueError, OverflowError, OSError):
+        return 0
+
+
 def stillstand(akten, entscheidungen, agenten, jetzt, hermes_ab=0, protokoll=0, beschaeftigt=False):
-    """Du hast etwas freigegeben, laut Protokoll läuft es, aber niemand arbeitet daran. Nur Freigaben vom letzten Tag, Altes bleibt ruhig."""
+    """Etwas ist freigegeben, von dir oder vom IT-Leiter, laut Protokoll läuft es, aber niemand arbeitet daran. Nur Freigaben der letzten drei Tage, Altes bleibt ruhig."""
     if beschaeftigt or any(a["zustand"] in ("arbeitet", "wartet") for a in agenten):
         return []
     ja = {}
     for e in entscheidungen:  # die letzte Entscheidung zählt
         if e["art"] in ("ja", "nein") and e["status"] not in ("fehler", "zurueckgenommen"):
             ja[e["id"]] = e["zeit"] if e["art"] == "ja" and e["status"] not in ("wartet", "unterwegs") else 0
-    ja = {k: z for k, z in ja.items() if jetzt - z < 86400}
+    for c in akten:  # was du selbst entschieden hast, geht vor
+        if c["id"] not in ja and c["art"] == "laeuft":
+            ja[c["id"]] = frei_seit(c)
+    ja = {k: z for k, z in ja.items() if jetzt - z < FRISCH}
     regung, aus = max([protokoll, *(a["letzte_zeit"] or 0 for a in agenten)]), []
     for c in akten:
         if BEI_DIR.search(f"{c['titel']} {c['status']}"):

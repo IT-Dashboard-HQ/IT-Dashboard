@@ -77,6 +77,9 @@ Display, office life and sound apply to the browser you are using. Everything un
 | Names of employees | IT department, click someone, "Rename". Leave empty for the original name |
 | Radio stations | My office, Radio, "Add station" |
 | Your own daily cost limit | AI and costs, "Your own daily limit, if you like". Only a note, nothing is stopped |
+| Sound of the bell | Settings, "The bell rings" |
+| Camera during celebrations | Settings, "Camera moves to the celebration at the bell". Off at first |
+| Credit at Nous | Settings, "Show credit at Nous". Off means: nobody asks for it, and the last amount is deleted |
 | Your looks | My office, mirror |
 | AI model per agent | in Hermes |
 
@@ -108,6 +111,8 @@ The dashboard writes all other values itself.
 |---|---|
 | Your AI provider | through Hermes, when the team works |
 | 1.1.1.1 | every minute, to check that the internet is there |
+| GitHub | once a day, to see whether there is a new version. You can switch that off |
+| Nous | every half hour for your credit, through Hermes and with its login. Only if you use Nous, and you can switch it off |
 | laut.fm, YouTube | only when you start the radio |
 | Telegram | only if you have set it up |
 

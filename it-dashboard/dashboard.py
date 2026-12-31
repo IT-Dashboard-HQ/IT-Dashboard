@@ -6,7 +6,7 @@ Seite nur in die Bot Chats: dem IT-Leiter, was du im Chefbüro tippst, und offen
 Punkte, die du ihm zuweist, den anderen Agenten nur Fragen (siehe FRAGE_REGEL). Eigene Dateien: history.json (Erreichbarkeit),
 costs.json (Kosten je Tag), measurements.json (Antwortzeiten, Auslastung des PCs),
 jobs.json (zugewiesene Punkte), settings.json (Geräte und Radiosender),
-decisions.json (was du wann entschieden hast), request-history.json (jede Fassung offener Anträge), hints.json (weggeklickte Hinweise) und plain-words.json (Kurzfassungen der Anträge).
+decisions.json (was du wann entschieden hast), request-history.json (jede Fassung offener Anträge), hints.json (weggeklickte Hinweise), project-actions.json (was du unter „Projects“ geklickt hast), balance.json (Guthaben bei Nous) und plain-words.json (Kurzfassungen der Anträge).
 Erreichbar ist die Seite auf diesem PC (http://localhost:8790) und im LAN verschlüsselt
 (https://<Adresse des PCs>:8790, encryption.py), überall nur mit Passwort und Einmalcode (login.py). Fehlen Handy oder Passwort: Rettungscodes auf der
 Anmeldeseite, am PC „New login.cmd“.
@@ -48,7 +48,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 HERMES = Path(os.environ.get("DASHBOARD_HERMES", HIER.parent))
 WINDOWS = os.name == "nt"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 UNSICHTBAR = 0x08000000 if WINDOWS else 0  # kein Konsolenfenster
 sys.path.insert(0, str(HIER))  # Start mit -I nimmt den eigenen Ordner nicht in den Suchpfad auf
 import login as zugang  # noqa: E402
@@ -60,7 +60,9 @@ import auto_approved as durchgewinkt  # noqa: E402
 import names as namen  # noqa: E402
 import language as sprache  # noqa: E402
 import encryption as tls  # noqa: E402
+import balance as guthaben  # noqa: E402
 import hints as hinweise  # noqa: E402
+import project_actions as handgriffe  # noqa: E402
 import team  # noqa: E402
 import update  # noqa: E402
 
@@ -110,6 +112,7 @@ STANDARD = {
     "entfernt": [],         # vom Nutzer entfernte feste Geräte
     "systeme": None,      # None: standardgeraete(), beim Start ermittelt
     "sicherung": "",      # Ordner mit Sicherungen, je Sicherung ein Unterordner JJJJ-MM-TT. Leer: wird nicht angezeigt
+    "guthaben_zeigen": True,  # fragt alle halbe Stunde bei Nous nach dem Guthaben, nur wer dort angemeldet ist, sieht etwas
     "stunde_erlauben": False,  # darf man „eine Stunde lang nicht mehr fragen“ ankreuzen?
     "update_suche": True,  # einmal am Tag bei GitHub nach einer neuen Version sehen
     "telegram_thema": 0,  # Nummer des Telegram-Themas für Entscheidungen. 0: der Hauptchat mit dem Bot
@@ -835,8 +838,8 @@ def feldname(name):
 # „Goal: …“, „**Risk/Concerns:** …“, „**Done**: …“ oder „**Your part: …**“
 FELD = re.compile(r"^(?:([A-ZÄÖÜ][^:]{1,80}):|\*\*([^:*]{1,80})(?::\*\*|\*\*:|:(?=\s)))\s*(.+)$")
 OFFENE_FREIGABE = re.compile(r"wartet auf (?:\w+ ){0,3}(?:freigabe|entscheidung)\b|wait(?:s|ing) for (?:[\w']+ ){0,3}(?:approval|decision)\b", re.I)
-WEITER = re.compile(r"(?<!nicht )\bfreigegeben\b|umgesetzt|umsetzung|abgenommen|abgeschlossen|erledigt|fertig|abgelehnt|zurückge|abgebrochen|\bruht\b|\bläuft\b|entwurf|überholt"
-                    r"|(?<!not )(?<!not yet )\bapproved\b|carried out|signed off|completed|\bdone\b|finished|rejected|withdrawn|on hold|postponed|cancelled|in progress|\bdraft\b|superseded|outdated", re.I)
+WEITER = re.compile(r"(?<!nicht )\bfreigegeben\b|umgesetzt|umsetzung|abgenommen|\b(?:ab)?geschlossen\b|erledigt|fertig|abgelehnt|zurückge|abgebrochen|\bruht\b|\bläuft\b|entwurf|überholt"
+                    r"|(?<!not )(?<!not yet )\bapproved\b|carried out|signed off|completed|\bclosed\b|\bdone\b|finished|rejected|withdrawn|on hold|postponed|cancelled|in progress|\bdraft\b|superseded|outdated", re.I)
 
 
 def feld(felder, name):
@@ -875,7 +878,7 @@ def aenderungen():
             klein = status.lower()
             if wartet_auf_freigabe(m.group(2).lower(), klein):
                 art = "wartet"
-            elif re.search(r"umgesetzt|abgenommen|abgeschlossen|erledigt|fertig|carried out|signed off|completed|\bdone\b|finished", klein):
+            elif re.search(r"umgesetzt|abgenommen|(?<!nicht )\b(?:ab)?geschlossen\b|erledigt|fertig|carried out|signed off|completed|(?<!not )(?<!not yet )\bclosed\b|\bdone\b|finished", klein):
                 art = "fertig"
             elif re.search(r"abgelehnt|zurück|abgebrochen|rejected|withdrawn|on hold|postponed|cancelled", klein):
                 art = "gestoppt"
@@ -981,13 +984,13 @@ def vorhaben():
             spalte = "fertig"
         else:
             spalte = vorhaben_spalte(f.get("stand")) or ("ruht" if c["art"] == "gestoppt" or re.search(r"\bruht\b|termin|verschoben|reihenfolge|\bparked\b|appointment|postponed", klein) else "laeuft")
-        titel = f.get("titel") or kurz(re.split(r"\s(?:freigegeben|abgeschlossen|umgesetzt|geprüft|approved|completed|carried out|reviewed)\b", c["titel"])[0], 110)
+        titel = f.get("titel") or kurz(re.split(r"\s(?:freigegeben|abgeschlossen|abgenommen|umgesetzt|geprüft|approved|completed|carried out|signed off|reviewed)\b", c["titel"])[0], 110)
         for alt, neu in (("the Dashboard", "the dashboard"), ("The Dashboard", "The dashboard"), ("Dashboard", "Dashboard")):  # früherer Name
             titel = titel.replace(alt, neu)
         nach = [n for n in re.findall(r"[\w-]+", f.get("nach") or "") if n != nr] if f else sorted(nummern(c["status"]) - {nr})
         liste.append({**leer, **{k: v for k, v in f.items() if k in leer or k == "geprueft"}, "nr": nr, "id": c["id"], "titel": titel, "spalte": spalte,
                       "termin": vorhaben_termin(f.get("stand")) if spalte == "termin" else None, "nach": nach, "wer": vorhaben_wer(f.get("wer")),
-                      "entfallen": entfallen and spalte == "fertig", "sortiert": bool(f), "status": kurz(c["status"], 260), "felder": c["felder"], "du_stand": c.get("du"), "weg": weg(c)})
+                      "entfallen": entfallen and spalte == "fertig", "sortiert": bool(f), "abgenommen": bool(handgriffe.ABGENOMMEN.search(f"{c['titel']} · {c['status']}")), "status": kurz(c["status"], 260), "felder": c["felder"], "du_stand": c.get("du"), "weg": weg(c)})
     for nr, f in datei.items():
         if nr not in da and not re.fullmatch(r"\d{3}", nr):
             spalte = vorhaben_spalte(f.get("stand")) or "ruht"
@@ -1843,6 +1846,7 @@ class Gespraech(threading.Thread):
             weg = len(self.warten) < vorher
         if weg:
             self.dashboard.entscheidungen.weg(d.get("id"))
+            self.dashboard.handgriffe.weg(d.get("id"))
             self.dashboard.briefkasten.zurueck(d.get("id"))
         return {"fehler": None if weg else "The message is already on its way."}
 
@@ -1933,12 +1937,14 @@ class Gespraech(threading.Thread):
                             self.warten.remove(n)
                             self.lauf = {"id": n["id"], "zeit": time.time(), "an": n["an"], "intern": n.get("intern", False), "frage": frage_auspacken(n["text"]) or n["text"], "status": "laeuft", "text": "", "davor": [], "schritte": [], "fehler": "", "ende": None}
                         self.dashboard.entscheidungen.merken(n["id"], "unterwegs")
+                        self.dashboard.handgriffe.merken(n["id"], "unterwegs")
                         try:
                             self._fuehren(n)
                         except OSError as f:
                             with self.schloss:
                                 self.lauf.update(status="fehler", ende=time.time(), fehler=kurz(str(f), 200))
                         self.dashboard.entscheidungen.merken(n["id"], "gesendet" if self.lauf["status"] == "fertig" else "fehler")
+                        self.dashboard.handgriffe.merken(n["id"], "gesendet" if self.lauf["status"] == "fertig" else "fehler")
                 finally:
                     if sperre:
                         sperre.geben()
@@ -3237,12 +3243,28 @@ class Dashboard:
         self.auftraege = Auftraege(self)
         self.gespraech = Gespraech(self)
         self.entscheidungen = Entscheidungen(self)
+        self.handgriffe = handgriffe.Handgriffe(HIER / "project-actions.json", json_schreiben, lambda text: self.gespraech.neu({"text": text}, BEDENKZEIT))
+        self.guthaben = guthaben.Guthaben(HIER / "balance.json", json_schreiben, lambda: guthaben.fragen(mit_konsole(), HIER, HERMES, UNSICHTBAR), lambda: hermes_stand()["laeuft"],
+                                          lambda: einstellung("guthaben_zeigen") is not False, vermerken)
         self.briefkasten = Briefkasten(self)
         self.aktualisierung = Aktualisierung()
         self.genehmigungen = Genehmigungen(self)
         self.nachreichen = Nachreichen(self)
         self.bericht_schloss, self.ruhe = threading.Lock(), hinweise.Ruhe(HIER / "hints.json")
         self.autostart = None
+
+    def guthaben_zeigen(self, d):
+        if not isinstance(d.get("an"), bool):
+            return {"fehler": "Request not understood"}
+        try:
+            einstellung_setzen("guthaben_zeigen", d["an"])
+            if not d["an"]:
+                self.guthaben.vergessen()
+        except (OSError, ValueError) as fehler:
+            return {"fehler": f"That could not be saved: {fehler}"}
+        vermerken(f"Credit at Nous {'on' if d['an'] else 'off'}")
+        self._fertig = (0, b"{}")
+        return {"fehler": None}
 
     def lage_fuer_leiter(self):
         """Was gerade wirklich los ist, als Anhang an deine Nachricht. Sonst rät der IT-Leiter aus dem, was er zuletzt gehört hat."""
@@ -3281,6 +3303,7 @@ class Dashboard:
         self.auftraege.start()
         self.gespraech.start()
         self.nachreichen.start()
+        threading.Thread(target=self.guthaben.laufen, daemon=True).start()
         threading.Thread(target=self.genehmigungen.pruefen, daemon=True).start()
         threading.Thread(target=self.genehmigungen.selbst, daemon=True).start()
         threading.Thread(target=self.freitag, daemon=True).start()
@@ -3323,7 +3346,20 @@ class Dashboard:
         k = self.kostenlage()
         if k["stufe"]:
             liste.append({"id": f"kosten:{datetime.now():%Y-%m-%d}", "art": "kosten", **k})
-        return [h for h in liste if h["id"] not in self.ruhe.weg]
+        g = self.guthabenlage()
+        if g["stufe"]:  # „knapp“ und „leer“ melden sich getrennt, höchstens einmal am Tag
+            liste.append({"id": f"guthaben:{datetime.now():%Y-%m-%d}:{g['stufe']}", "art": "guthaben", **{n: g[n] for n in ("stufe", "betrag", "reicht")}})
+        still = self.handgriffe.ruhig(jetzt)
+        return [h for h in liste if h["id"] not in self.ruhe.weg and not (h["art"] == "still" and h["nr"][-3:] in still)]
+
+    def vorhaben_tun(self, d):
+        """Abschließen, stoppen oder anstoßen: eine Nachricht von dir an den IT-Leiter, sechs Sekunden lang zurückzunehmen."""
+        aus = self.handgriffe.tun(d, self.handgriffe.anheften(vorhaben()["vorhaben"]))
+        self._fertig = (0, b"{}")
+        return aus
+
+    def guthabenlage(self):
+        return self.guthaben.stand({tag: {a: sum(w.values()) for a, w in je.items()} for tag, je in list(self.agenten.kasse.tage.items())})
 
     def kostenlage(self):
         grenze = einstellung("kostengrenze")
@@ -3332,7 +3368,7 @@ class Dashboard:
 
     def hinweis_weg(self, d):
         k = d.get("id")
-        if not isinstance(k, str) or not re.fullmatch(r"(?:geparkt|still|kosten):[\w:.-]{1,80}", k):
+        if not isinstance(k, str) or not re.fullmatch(r"(?:geparkt|still|kosten|guthaben):[\w:.-]{1,80}", k):
             return {"fehler": "Request not understood"}
         try:
             self.ruhe.setzen(k, json_schreiben)
@@ -3428,7 +3464,7 @@ class Dashboard:
             "ereignisse": ereignisse,
             "aenderungen": [{k: v for k, v in c.items() if k not in ("alles", "klartext")} for c in akten], "offen": self.auftraege.anheften(offene_punkte(), post),
             "kosten": self.agenten.kasse.stand(), "sammlung": self.sammlung(agenten),
-            "zugang": {"autostart": self.autostart, "genehmigen": bool(self.genehmigungen.bereit), "telegram": fern.lage()},
+            "zugang": {"autostart": self.autostart, "genehmigen": bool(self.genehmigungen.bereit), "telegram": fern.lage(), "guthaben": einstellung("guthaben_zeigen") is not False},
             "briefe": self.briefkasten.stand(), "kennenlernen": kennenlernen_offen(), "update": self.aktualisierung.stand(),
         }
 
@@ -3602,7 +3638,7 @@ class Dashboard:
         self.als_json()
         tage = {"1": 1, "7": 7, "30": 30}.get(frage.get("tage"), 1)
         with self.schloss:
-            return {"lage": self.kostenlage(), **self.agenten.kasse.ki(tage)}
+            return {"lage": self.kostenlage(), "guthaben": self.guthabenlage(), **self.agenten.kasse.ki(tage)}
 
     def technik(self, frage):
         verlauf = {"pc": MESSWERTE.lesen("pc")}
@@ -3624,6 +3660,7 @@ class Dashboard:
     def vorhaben(self, frage):
         """Ohne Angabe die Übersicht, mit nr alles, was im Team dazu geschrieben wurde."""
         alles = vorhaben()
+        self.handgriffe.anheften(alles["vorhaben"])
         if not frage.get("nr"):
             offen = [v for v in alles["vorhaben"] if v["spalte"] != "fertig"]
             punkte = {p["id"]: [v["nr"] for v in offen if self._gehoert(v, p["text"])] for b in offene_punkte() for p in b["punkte"]}
@@ -4155,7 +4192,7 @@ def handler(dashboard, port):
                 "/api/fernfreigabe": dashboard.fern_aus, "/api/firma-name": dashboard.firma_name, "/api/mitarbeiter-name": dashboard.mitarbeiter_name, "/api/erfolg": dashboard.erfolge.melden, "/api/foto": dashboard.foto, "/api/sender-neu": dashboard.sender_neu, "/api/sender-weg": dashboard.sender_weg,
                 "/api/smart-freigaben": smart_freigaben,
                 "/api/anfrage": dashboard.genehmigungen.lesen, "/api/genehmigen": lambda d: dashboard.genehmigungen.antworten(d, self.client_address[0]), "/api/erlaubnis-weg": dashboard.genehmigungen.erlaubnis_weg, "/api/stunde": dashboard.genehmigungen.stunde_setzen,
-                "/api/hinweis-weg": dashboard.hinweis_weg, "/api/kostengrenze": dashboard.kostengrenze, "/api/problem": dashboard.problem,
+                "/api/hinweis-weg": dashboard.hinweis_weg, "/api/vorhaben-tun": dashboard.vorhaben_tun, "/api/guthaben-zeigen": dashboard.guthaben_zeigen, "/api/kostengrenze": dashboard.kostengrenze, "/api/problem": dashboard.problem,
                 "/api/autostart": dashboard.autostart_setzen, "/api/beenden": dashboard.beenden, "/api/sprache": dashboard.sprache,
                 "/api/update": lambda d: dashboard.aktualisierung.einspielen(d, dashboard.besetzt()), "/api/update-suchen": dashboard.aktualisierung.suchen, "/api/update-suche": dashboard.aktualisierung.setzen,
             }.get(self.path)

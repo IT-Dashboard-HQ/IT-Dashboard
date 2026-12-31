@@ -26,7 +26,7 @@ import signature  # noqa: E402
 
 HERMES = Path(os.environ.get("DASHBOARD_HERMES", HIER.parent))
 ERLAUBT = ("it-dashboard/", "plugins/telegram-decisions/")
-DATEN = ("settings.json", "achievements.json", "decisions.json", "jobs.json", "plain-words.json", "costs.json", "history.json")  # Kopie zur Sicherheit, ohne Zugangsdaten
+DATEN = ("settings.json", "achievements.json", "decisions.json", "jobs.json", "plain-words.json", "costs.json", "history.json", "project-actions.json")  # Kopie zur Sicherheit, ohne Zugangsdaten
 PROJEKT = "IT-Dashboard-HQ/IT-Dashboard"
 STATUS = "update-status.json"  # wie weit ein Update ist, das aus dem Dashboard gestartet wurde
 MARKE = r"it-dashboard-(\d+\.\d+\.\d+)( \(\d+\))?\.zip"

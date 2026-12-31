@@ -31,7 +31,7 @@ P = [subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, stde
 p("vier Programme gleichzeitig: nie zwei zugleich drin", all(q.returncode == 0 for q in P) and sum(int(e[0]) for e in E) > 20)
 # Chat und Aufträge im Dashboard
 lage = types.SimpleNamespace(z="frei"); LS = types.SimpleNamespace(leitung=threading.Lock(), schloss=threading.RLock(), zustand=lambda k: lage.z, _fertig=None, gesehene_auftraege=lambda: set(),
-    entscheidungen=types.SimpleNamespace(merken=lambda *a: None, weg=lambda *a: None), briefkasten=types.SimpleNamespace(zurueck=lambda *a: None))
+    entscheidungen=types.SimpleNamespace(merken=lambda *a: None, weg=lambda *a: None), handgriffe=types.SimpleNamespace(merken=lambda *a: None, weg=lambda *a: None), briefkasten=types.SimpleNamespace(zurueck=lambda *a: None))
 G = L.Gespraech(LS); drin = []; G._fuehren = lambda m: (drin.append((m["an"], D.exists() and json.loads(D.read_text())["wer"])), G.lauf.update(status="fertig"))
 G.start(); neu = lambda an: G.warten.append({"id": an, "an": an, "text": "Test", "ab": 0})
 D.write_text('{"wer":"bruecke"}'); neu("default"); time.sleep(1.2); p("Brücke schreibt gerade: Dashboard wartet", not drin and len(G.warten) == 1)

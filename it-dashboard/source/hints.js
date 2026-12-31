@@ -1,17 +1,22 @@
 import { el, S, geld, hm, holeJson, kopiere, sende, tagText, zuId } from "./util.js"; import { voll } from "./firma.js";
 /* Was von selbst auffällt: Es geht nichts weiter, jemand ist angehalten, der Tag wird teuer. Gerechnet wird auf dem Server (hints.py).
-   Ein Klick schreibt dem IT-Leiter die Nachricht vor. Verschickt wird sie erst, wenn du sie abschickst. */
+   Bei stehender Arbeit stößt ein Klick sie direkt an. Sonst schreibt er dem IT-Leiter die Nachricht nur vor. */
 const uhr = z => { const t = tagText(new Date(z * 1000).toLocaleDateString("sv")); return `${t === "Today" ? "" : t === "Yesterday" ? "yesterday " : t + " "}${hm(z)}`; };
+const tageText = n => n < 1 ? "less than a day" : n < 2 ? "about one day" : `about ${Math.floor(n)} days`;
 const TEXT = {
   geparkt: h => ({ zeichen: "!", titel: `${voll(zuId(h.agent))} is paused`, klein: "Gets no jobs right now. Have it woken",
     text: `${h.agent} has been parked in Hermes since ${uhr(h.seit)} and gets no jobs. Please have the profile woken: hermes -p ${h.agent} gateway start. If that was on purpose, tell me briefly why.` }),
   still: h => ({ zeichen: h.nr.slice(-3), titel: "Nothing is moving here", klein: `${h.titel}. Nobody has been working on it since ${uhr(h.seit)}. Give it a push`,
     text: [`${h.nr} is approved, but nobody has been working on it since ${uhr(h.seit)}.`, h.neustart ? `Hermes was restarted at ${uhr(h.neustart)}, work in progress may have been cut off.` : "", "Please see where it is stuck and have it continued. If you are done, enter it in the change log."].filter(Boolean).join(" ") }),
+  guthaben: h => ({ zeichen: "$", titel: h.stufe === "leer" ? "Your credit at Nous is used up" : "Your credit at Nous is running low", klein: h.stufe === "leer" ? "The team can only go on after you top up. Have a look" : `${geld(h.betrag)} left${h.reicht != null ? `, enough for ${tageText(h.reicht)}` : ""}. Have a look` }),
   kosten: h => ({ zeichen: "$", titel: h.stufe === "drueber" ? `Your daily limit of ${geld(h.grenze)} is reached` : h.stufe === "nahe" ? `Your daily limit of ${geld(h.grenze)} is almost reached` : "Today is getting more expensive than usual",
     klein: [h.ueblich ? `${geld(h.heute)} so far, usual are ${geld(h.ueblich)}.` : `${geld(h.heute)} so far.`, h.wer && h.anteil >= .4 ? `Mostly ${voll(zuId(h.wer))}.` : "", "Have a look"].filter(Boolean).join(" ") }) };
+/* Für die Seite „Vorhaben“: steht dieser Antrag, und was soll dann im Chat stehen? */
+export const steht = nr => { const h = (S.stand.hinweise || []).find(h => h.art === "still" && h.nr === nr); return h ? { seit: uhr(h.seit), neustart: h.neustart ? uhr(h.neustart) : "", text: TEXT.still(h).text } : null; };
+let stoss = null; export const anstossen = f => { stoss = f; };
 const weg = h => async e => { e.stopPropagation(); e.currentTarget.disabled = true; await sende("/api/hinweis-weg", { id: h.id }); if (S.stand) S.stand.hinweise = (S.stand.hinweise || []).filter(x => x.id !== h.id); };
 export const hinweisZeilen = (vorschreiben, zurSeite) => (S.stand.hinweise || []).filter(h => TEXT[h.art]).map(h => { const t = TEXT[h.art](h);
-  return el("div", { k: "auffaellig" }, el("button", { type: "button", k: "chg", onclick: () => h.art === "kosten" ? zurSeite("ki") : vorschreiben(t.text) }, el("b", { k: "nr", "data-a": h.art === "kosten" && h.stufe !== "drueber" ? null : "aus" }, t.zeichen), el("span", {}, t.titel, el("small", {}, t.klein))), el("button", { type: "button", k: "still", onclick: weg(h) }, h.art === "kosten" ? "Fine for today" : "It is fine")); });
+  return el("div", { k: "auffaellig" }, el("button", { type: "button", k: "chg", onclick: async e => { if (h.art === "kosten" || h.art === "guthaben") return zurSeite("ki"); if (h.art !== "still" || !stoss) return vorschreiben(t.text); const k = e.currentTarget, m = k.querySelector("small"); k.disabled = true; const { fehler } = await stoss(h.nr); m.textContent = fehler || "Passed on. The Head of IT gets it in a moment, for a short time you can take it back in the chat."; if (fehler) k.disabled = false; } }, el("b", { k: "nr", "data-a": h.art === "kosten" && h.stufe !== "drueber" || h.stufe === "knapp" ? null : "aus" }, t.zeichen), el("span", {}, t.titel, el("small", {}, t.klein))), el("button", { type: "button", k: "still", onclick: weg(h) }, h.art === "kosten" ? "Fine for today" : h.art === "guthaben" ? "I know, not again today" : "It is fine")); });
 /* Seite „KI und Kosten“: was üblich ist und das freiwillige Limit */
 export function kostenlage(L, neu) {
   const feld = el("input", { type: "number", min: "0.1", max: "10000", step: "any", inputmode: "decimal", value: L.grenze || null, placeholder: "no fixed limit", "aria-label": "Your own daily limit in dollars" }), meld = el("p", { k: "hin", role: "status" });
@@ -20,6 +25,8 @@ export function kostenlage(L, neu) {
     el("p", { k: "hin" }, L.ab ? `You get a note by itself as soon as a day goes above ${geld(L.ab)}. ` : "", "You do not have to set anything. The dashboard only warns, it stops nothing. A fixed limit that really stops is set at your AI provider."),
     el("details", { open: L.grenze ? true : null }, el("summary", {}, "Your own daily limit, if you like"), el("form", { onsubmit: e => { e.preventDefault(); speichern(); } }, feld, el("span", {}, "$ per day"), el("button", { k: "nein" }, "Save")), el("p", { k: "hin" }, "Reaching the limit only means a note, nothing is stopped. The first note comes at 80 percent. Leave it empty to switch it off."), meld));
 }
+/* Was auf dem Nous-Konto noch da ist. Wer Nous nicht nutzt, sieht davon nichts */
+export const guthabenlage = G => !G || G.betrag == null ? null : el("section", { k: "kostenlage" }, el("h3", {}, "Credit at Nous"), [el("p", {}, el("strong", {}, geld(G.betrag)), G.reicht != null ? G.gemessen ? ` At the rate Nous has charged lately, this is enough for ${tageText(G.reicht)}.` : ` By the estimate of Hermes this is enough for ${tageText(G.reicht)}. It gets more precise once the dashboard has measured for a day.` : " How long it lasts is shown after three days with costs."), G.gekauft && G.abo ? el("p", { k: "hin" }, `Of this, ${geld(G.abo)} from the subscription and ${geld(G.gekauft)} topped up.`) : null, el("p", { k: "hin" }, `As of ${uhr(G.zeit)}${G.alt ? ". Nothing newer available right now" + (G.grund ? ": " + G.grund : ".") : ", updated every half hour."}`)]);
 /* Problem melden: Jede Angabe lässt sich einzeln weglassen, und man sieht genau, was kopiert wird. Verschickt wird hier nichts. */
 const FORMULAR = "https://github.com/IT-Dashboard-HQ/IT-Dashboard/issues/new?template=bug.yml";
 let d = null;

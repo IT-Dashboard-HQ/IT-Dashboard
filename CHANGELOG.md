@@ -7,6 +7,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-31
+
+### Added
+- Close, stop or push a project with one click under "Projects". The message goes straight to the head of IT, and for a few seconds you can take it back. It is never an approval, those still only happen in the folder
+- You see whether somebody is really working on a project right now. What is finished and only needs your look is listed under "Waiting for you"
+- "Credit at Nous" under "AI and costs", for everyone who uses Nous: how much is left and how long it lasts, measured by what Nous really charges. You get a note below 5 dollars or when it lasts less than 3 days. Hermes asks with the login it already has, at most 48 times a day. You can switch it off
+- The bell can be muted under "Settings"
+
+### Changed
+- When the team celebrates at the bell, your view stays where it is. If you like to watch, switch the camera on under "Settings"
+- "Nothing is moving here" now also speaks up for changes the head of IT approved, and one click gets the work going again
+- Prepared jobs take only one line in the chat. A click shows the whole text
+- The team celebrates less often: several finished projects are one celebration, and after that the bell is quiet for three hours
+
+### Fixed
+- "Closed" in the change log now counts as finished
+- Snow-covered trees no longer have a green ring at the top
+
 ## [1.2.0] - 2026-12-30
 
 ### Security
@@ -122,7 +140,8 @@ Only if the user has to do something. In German: ### Vor dem Update
 ### Removed
 -->
 
-[Unreleased]: ../../compare/v1.2.0...HEAD
+[Unreleased]: ../../compare/v1.3.0...HEAD
+[1.3.0]: ../../releases/tag/v1.3.0
 [1.2.0]: ../../releases/tag/v1.2.0
 [1.1.2]: ../../releases/tag/v1.1.2
 [1.1.1]: ../../releases/tag/v1.1.1
