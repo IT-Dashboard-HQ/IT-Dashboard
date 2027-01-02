@@ -1,5 +1,5 @@
 {
- "version": "1.3.0",
+ "version": "1.3.1",
  "hinweise": {},
  "dateien": {
   "Install.cmd": "75c41c7fd913aa39d53ab59de640b63552903e388fdbad8b8ebba476755eebfc",
@@ -12,10 +12,10 @@
   "it-dashboard/auto_approved.py": "378b8dee6b378dfca35b6229b5359da2f2def164eca32c9fd3e0c429c3039423",
   "it-dashboard/balance.py": "ae3f0aebd2cbf2bbbd90a98985c4f62fd1e030d0376680c938aadb6ca2155bc5",
   "it-dashboard/command_check.py": "efd4c7470d2cf4e42bde15cb24f2f9dcd34b215313092f6521b68be2cdbef20f",
-  "it-dashboard/dashboard.css": "9763de6a5d221cedd3953158dd1c25e8bdbe258f3ec1cc3e1338ae9994ba9d8e",
-  "it-dashboard/dashboard.de.js": "b9dd338bbf83a0e30ead63c190ee7d509a9bc8f3c3c102d1d83ae1f8174cf1a6",
-  "it-dashboard/dashboard.js": "ed891626c359660a5ecbc93a7660fe4fdc5644c8f7858b5706e32bafdbbce8cb",
-  "it-dashboard/dashboard.py": "64e4bacf4a5034408c6a50d2f103f4f7bce4429420319397188bf49da1937d08",
+  "it-dashboard/dashboard.css": "d48921603ab882a63c473f93b510645cbc96d853089182ea2bce638470c2aa94",
+  "it-dashboard/dashboard.de.js": "e3785f210256512378a8df4b16ded70a278d3e0c148661f4e387551555056b29",
+  "it-dashboard/dashboard.js": "5163763f009ed8181e10e927a13f4a89092a15bed1748d82aefe07bf65395b8b",
+  "it-dashboard/dashboard.py": "233bc37080f8f6ec705874e3ebb40f6ea7b5f36dd07fd6600b2b263fcd8dead5",
   "it-dashboard/encryption.py": "8936bdd442e2bfdb4d18103d3bf81ea15cd2e6c8febe5a87e0079a9eceb7da9f",
   "it-dashboard/font/Saira-LICENSE.txt": "15698e92b26e825870a67c019d40fad6ba526931cf02fc1e7d050814203f498c",
   "it-dashboard/font/saira.woff2": "d5f1ee1ce85a2f6611d76bcd98738132f4706b099dc167f02c2093a1ec5eb975",

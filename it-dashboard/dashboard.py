@@ -48,7 +48,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 HERMES = Path(os.environ.get("DASHBOARD_HERMES", HIER.parent))
 WINDOWS = os.name == "nt"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 UNSICHTBAR = 0x08000000 if WINDOWS else 0  # kein Konsolenfenster
 sys.path.insert(0, str(HIER))  # Start mit -I nimmt den eigenen Ordner nicht in den Suchpfad auf
 import login as zugang  # noqa: E402

@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Numbers: [Sema
 
 ## [Unreleased]
 
+## [1.3.1] - 2027-01-02
+
+### Fixed
+- If a request changes after the review, you now see it at once: what was there before is red and struck through, what is new is green and bold, both as large as the rest
+- Bold text and code in jobs look right again, and so does the version number under "Settings"
+
 ## [1.3.0] - 2026-12-31
 
 ### Added
@@ -140,7 +146,8 @@ Only if the user has to do something. In German: ### Vor dem Update
 ### Removed
 -->
 
-[Unreleased]: ../../compare/v1.3.0...HEAD
+[Unreleased]: ../../compare/v1.3.1...HEAD
+[1.3.1]: ../../releases/tag/v1.3.1
 [1.3.0]: ../../releases/tag/v1.3.0
 [1.2.0]: ../../releases/tag/v1.2.0
 [1.1.2]: ../../releases/tag/v1.1.2

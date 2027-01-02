@@ -29,11 +29,13 @@ function vorbehalt(c) {
 const NEUPRUEFEN = "The request was changed after the review. Have Security and Compliance reviewed the new version? Please catch up on that and enter the result under “Review” in the change log.";
 const NEUPRUEFEN_LUECKE = "For this request it is not possible to compare whether it was changed after the review. Please have Security and Compliance review the current version and enter the result under “Review” in the change log.";
 let vorlage = "";
+/* Rot und durchgestrichen: stand vorher da. Grün und fett: ist neu. Die Leerzeichen am Rand bleiben außerhalb der Farbe */
+const wort = ([z, w]) => { const t = w.trim(); if (z === "=" || !t) return [w]; const i = w.indexOf(t); return [w.slice(0, i), el(z === "-" ? "del" : "ins", {}, t), w.slice(i + t.length)]; };
 function geaendert(c) {
   const g = c.geaendert; if (c.art !== "wartet" || !g || !g.punkte.length) return null; const ART = { neu: "added", weg: "removed", anders: "" };
   return el("section", { k: "geaendert", "data-w": g.warnung ? "ja" : null }, el("h3", {}, g.seit === "vorlage" ? "Changed since you first saw it" : g.seit === "luecke" ? "Comparison not possible" : "Changed since the review"),
     el("p", { k: "hin" }, g.seit === "luecke" ? "Compared only from the moment the dashboard could read along again." : g.warnung ? "Not reviewed again yet. The request does not reach Telegram." : g.seit === "vorlage" ? g.neu_geprueft ? "The review in the change log is newer than these changes." : "The team has revised the request." : "Added shortly after the review."),
-    g.punkte.length ? el("dl", {}, g.punkte.map(p => [el("dt", {}, p.punkt, ART[p.art] ? el("small", {}, ART[p.art]) : null), el("dd", {}, p.worte.map(([z, w]) => z === "=" ? w : el(z === "-" ? "del" : "ins", {}, w)))])) : null);
+    g.punkte.length ? el("dl", {}, g.punkte.map(p => [el("dt", {}, p.punkt, ART[p.art] ? el("small", {}, ART[p.art]) : null), el("dd", {}, p.worte.flatMap(wort))])) : null);
 }
 const hinweis = t => { const h = d && d.querySelector(".meld"); if (h) h.textContent = t || ""; };
 function fuss(c) {

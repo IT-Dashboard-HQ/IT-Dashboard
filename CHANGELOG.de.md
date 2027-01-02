@@ -4,6 +4,12 @@ Alle Änderungen seit der ersten öffentlichen Version, das Neueste zuerst. Was 
 
 ## [Unveröffentlicht]
 
+## [1.3.1] - 2027-01-02
+
+### Behoben
+- Ändert sich ein Antrag nach der Prüfung, siehst du es jetzt sofort: Was vorher dastand, ist rot und durchgestrichen, was neu ist, grün und fett, beides so groß wie der übrige Text
+- Fettschrift und Code in Aufträgen sehen wieder richtig aus, ebenso die Versionsnummer unter „Einstellungen“
+
 ## [1.3.0] - 2026-12-31
 
 ### Neu
@@ -123,7 +129,8 @@ Erste öffentliche Version.
 - Das Team hat genau acht feste Rollen
 - Höchstens 200 Geräte mit je einem geprüften Dienst
 
-[Unveröffentlicht]: ../../compare/v1.3.0...HEAD
+[Unveröffentlicht]: ../../compare/v1.3.1...HEAD
+[1.3.1]: ../../releases/tag/v1.3.1
 [1.3.0]: ../../releases/tag/v1.3.0
 [1.2.0]: ../../releases/tag/v1.2.0
 [1.1.2]: ../../releases/tag/v1.1.2
